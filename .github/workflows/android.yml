@@ -21,6 +21,8 @@ jobs:
           cache: true
       - name: Flutter doctor
         run: flutter doctor -v
+      - name: Generate Android platform files
+        run: flutter create --platforms=android --project-name alfabetul_robo .
       - name: Get dependencies
         run: flutter pub get
       - name: Build release APK
