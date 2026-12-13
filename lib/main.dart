@@ -71,7 +71,7 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
       }
     });
     planeAnimation.reset();
-    say('Să construim cuvântul avion! Alege literele și așază-le în căsuțe.');
+    say('Să construim cuvântul avion! Potrivește fiecare literă cu umbra ei.');
   }
 
   void dropLetter(int piece, int target) {
@@ -206,7 +206,7 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
           children: [
             const Text('Hai să scriem AVION!', style: TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900)),
             const SizedBox(height: 5),
-            Text('Trage fiecare literă în căsuța potrivită.', textAlign: TextAlign.center, style: TextStyle(color: ink.withValues(alpha: 0.75), fontSize: 14)),
+            Text('Privește umbrele și potrivește fiecare literă cu forma ei.', textAlign: TextAlign.center, style: TextStyle(color: ink.withValues(alpha: 0.75), fontSize: 14)),
             const SizedBox(height: 17),
             _wordSlots(),
             const SizedBox(height: 8),
@@ -251,7 +251,30 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
                 child: AnimatedScale(
                   scale: filled ? 1 : hovering ? 1.08 : 1,
                   duration: const Duration(milliseconds: 160),
-                  child: Text(placed[index] ?? '·', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: filled ? const Color(0xFF25845B) : const Color(0xFF9BB9C5))),
+                  child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (!filled)
+                      Text(
+                        letters[index],
+                        style: TextStyle(
+                          fontSize: 39,
+                          height: 1,
+                          fontWeight: FontWeight.w900,
+                          color: ink.withValues(alpha: hovering ? 0.30 : 0.19),
+                        ),
+                      ),
+                    if (filled)
+                      Text(
+                        placed[index]!,
+                        style: const TextStyle(
+                          fontSize: 34,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF25845B),
+                        ),
+                      ),
+                  ],
+                ),
                 ),
               );
             },
@@ -274,7 +297,7 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
         children: [
           Positioned(left: width * 0.34, top: height * 0.02, child: Icon(Icons.cloud_rounded, size: 45, color: Colors.white.withValues(alpha: 0.65))),
           Positioned(right: width * 0.08, top: height * 0.42, child: Icon(Icons.cloud_rounded, size: 34, color: Colors.white.withValues(alpha: 0.6))),
-          for (var i = 0; i < 5; i++)
+          for (final i in const [3, 0, 4, 1, 2])
             if (placed[i] == null)
               Positioned(
                 left: (spots[i].dx + math.sin(floatAnimation.value * math.pi + i) * 5).clamp(0.0, math.max(0.0, width - 78)).toDouble(),
