@@ -1,45 +1,454 @@
+import 'dart:math' as math;
+
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
-void main() => runApp(const MaterialApp(debugShowCheckedModeBanner:false, home: Avion()));
+void main() => runApp(const AlfabetulPrietenosApp());
 
-class Avion extends StatefulWidget {
-  const Avion({super.key});
-  @override State<Avion> createState()=>_AvionState();
+class AlfabetulPrietenosApp extends StatelessWidget {
+  const AlfabetulPrietenosApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Alfabetul prietenos',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(useMaterial3: true, colorSchemeSeed: const Color(0xFF18B8B0)),
+        home: const AvionLesson(),
+      );
 }
-class _AvionState extends State<Avion> with SingleTickerProviderStateMixin {
-  final tts=FlutterTts();
-  final letters=['A','V','I','O','N'];
-  final slots=List<String?>.filled(5,null);
-  final positions=[const Offset(.08,.10),const Offset(.66,.12),const Offset(.37,.36),const Offset(.10,.67),const Offset(.68,.68)];
-  late final AnimationController anim;
-  bool playing=false,done=false;
-  @override void initState(){super.initState();anim=AnimationController(vsync:this,duration:const Duration(seconds:3))..repeat(); tts.setLanguage('ro-RO');tts.setSpeechRate(.4);}
-  Future<void> speak(String s)async{try{await tts.stop();await tts.speak(s);}catch(_){}}
-  void start(){setState((){playing=true;done=false;for(var i=0;i<5;i++){slots[i]=null;}});speak('Hai să construim cuvântul AVION! Trage literele la locul lor!');}
-  void drop(int piece,int target){if(slots[target]!=null||done)return;if(piece!=target){speak('Mai încearcă!');return;}setState((){slots[target]=letters[piece];done=slots.every((e)=>e!=null);});speak(done?'Bravo! Ai construit cuvântul AVION!':'Bravo!');}
-  @override void dispose(){tts.stop();anim.dispose();super.dispose();}
-  @override Widget build(BuildContext c)=>Scaffold(body:Container(decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFFBDEBFF),Color(0xFFEAF8FF),Color(0xFFFFF1D8)])),child:SafeArea(child:Column(children:[
-    Padding(padding:const EdgeInsets.all(12),child:Row(children:[const Expanded(child:Text('ALFABETUL PRIETENOS',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFF17324D),fontWeight:FontWeight.w900))),IconButton(onPressed:()=>speak('Salut! Eu sunt Robo!'),icon:const Icon(Icons.volume_up))])),
-    if(!playing) Expanded(child:Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-      const CircleAvatar(radius: forty,backgroundColor:Color(0xFF16B8B0),child:Icon(Icons.smart_toy,size:50,color:Colors.white)),
-      const SizedBox(height:18),const Text('Salut! Eu sunt Robo! Hai să descoperim litera A!',textAlign:TextAlign.center,style:TextStyle(fontSize:22,fontWeight:FontWeight.w800,color:Color(0xFF17324D))),
-      const SizedBox(height:20),const Text('A a',style:TextStyle(fontSize:78,fontWeight:FontWeight.w900,color:Color(0xFFE65B43))),
-      const Icon(Icons.flight_takeoff,size:78,color:Color(0xFF245B87)),const Text('AVION',style:TextStyle(fontSize:32,fontWeight:FontWeight.w900,color:Color(0xFF17324D))),
-      const SizedBox(height:20),FilledButton(onPressed:start,child:const Text('Hai să ne jucăm!'))
-    ])))),
-    if(playing) ...[
-      const Text('Construiește cuvântul AVION',style:TextStyle(fontSize:21,fontWeight:FontWeight.w900,color:Color(0xFF17324D))),
-      const SizedBox(height:12),
-      Row(mainAxisAlignment:MainAxisAlignment.center,children:List.generate(5,(i)=>DragTarget<int>(onWillAcceptWithDetails:(d)=>slots[i]==null,onAcceptWithDetails:(d)=>drop(d.data,i),builder:(c,candidates,rejects)=>Container(width:52,height:60,margin:const EdgeInsets.all(4),alignment:Alignment.center,decoration:BoxDecoration(color:slots[i]!=null?const Color(0xFFBDF1D8):Colors.white,borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFF16B8B0),width:2)),child:Text(slots[i]??'?',style:const TextStyle(fontSize:28,fontWeight:FontWeight.w900,color:Color(0xFF17324D))))))),
-      Expanded(child:LayoutBuilder(builder:(c,b)=>AnimatedBuilder(animation:anim,builder:(c,_)=>Stack(children:[
-        for(var i=0;i<5;i++) if(slots[i]==null) Positioned(left:(positions[i].dx*b.maxWidth+7*(anim.value-.5)).clamp(0.0,b.maxWidth-72),top:(positions[i].dy*b.maxHeight).clamp(0.0,b.maxHeight-72),child:Draggable<int>(data:i,feedback:Material(color:Colors.transparent,child:tile(letters[i])),childWhenDragging:Opacity(opacity:.2,child:tile(letters[i])),child:tile(letters[i])))
-      ])))),
-      if(done) Padding(padding:const EdgeInsets.all(12),child:Text('BRAVO! AVIONUL ZBOARĂ!',style:TextStyle(fontSize:22,fontWeight:FontWeight.w900,color:Colors.green.shade700))),
-      Padding(padding:const EdgeInsets.all(12),child:Text('Ține apăsată litera și trage-o la locul ei.',style:TextStyle(color:Color(0xFF17324D)))),
-      TextButton(onPressed:start,child:const Text('Joacă din nou'))
-    ]
-  ]))));
-  Widget tile(String s)=>Container(width:72,height:72,decoration:BoxDecoration(gradient:LinearGradient(colors:s=='A'?[const Color(0xFFFF9870),const Color(0xFFE64E48)]:[const Color(0xFFFFD66D),const Color(0xFFFFA83D)]),borderRadius:BorderRadius.circular(22),border:Border.all(color:Colors.white,width:3),boxShadow:const[BoxShadow(color:Color(0x44315B78),blurRadius:9,offset:Offset(0,5))]),child:Stack(alignment:Alignment.center,children:[const Positioned(top:8,child:Text('•  •',style:TextStyle(color:Colors.white,fontSize:18))),Padding(padding:const EdgeInsets.only(top:10),child:Text(s,style:const TextStyle(color:Colors.white,fontSize:43,fontWeight:FontWeight.w900))),const Positioned(bottom:9,child:Text('⌣',style:TextStyle(color:Color(0xFF8B342D),fontSize:18)))]));
+
+class AvionLesson extends StatefulWidget {
+  const AvionLesson({super.key});
+  @override
+  State<AvionLesson> createState() => _AvionLessonState();
 }
-const double forty=40;
+
+class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin {
+  static const ink = Color(0xFF183650);
+  static const teal = Color(0xFF18B8B0);
+  static const letters = ['A', 'V', 'I', 'O', 'N'];
+
+  final tts = FlutterTts();
+  final confetti = ConfettiController(duration: const Duration(seconds: 3));
+  final placed = List<String?>.filled(5, null);
+  late final AnimationController floatAnimation;
+  late final AnimationController planeAnimation;
+  bool started = false;
+  bool complete = false;
+  int mistakes = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    floatAnimation = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..repeat(reverse: true);
+    planeAnimation = AnimationController(vsync: this, duration: const Duration(milliseconds: 4200));
+    _prepareVoice();
+  }
+
+  Future<void> _prepareVoice() async {
+    try {
+      await tts.setLanguage('ro-RO');
+      await tts.setSpeechRate(0.42);
+      await tts.setPitch(1.05);
+    } catch (_) {}
+  }
+
+  Future<void> say(String words) async {
+    try {
+      await tts.stop();
+      await tts.speak(words);
+    } catch (_) {}
+  }
+
+  void begin() {
+    setState(() {
+      started = true;
+      complete = false;
+      mistakes = 0;
+      for (var i = 0; i < placed.length; i++) {
+        placed[i] = null;
+      }
+    });
+    planeAnimation.reset();
+    say('Să construim cuvântul avion! Alege literele și așază-le în căsuțe.');
+  }
+
+  void dropLetter(int piece, int target) {
+    if (complete || placed[target] != null) return;
+    if (piece != target) {
+      setState(() => mistakes++);
+      say(mistakes.isEven ? 'Privește cu atenție! Ce literă urmează?' : 'Mai încearcă! Tu poți!');
+      return;
+    }
+    setState(() {
+      placed[target] = letters[piece];
+      complete = placed.every((letter) => letter != null);
+    });
+    if (complete) {
+      confetti.play();
+      planeAnimation.forward();
+      say('Uraaa! Ai scris AVION! Privește avionul cum zboară!');
+    } else {
+      say('Bravo! Ai găsit litera ' + letters[piece] + '.');
+    }
+  }
+
+  @override
+  void dispose() {
+    tts.stop();
+    floatAnimation.dispose();
+    planeAnimation.dispose();
+    confetti.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF9DE1F7), Color(0xFFDDF5FF), Color(0xFFFFF1D5)],
+            ),
+          ),
+          child: Stack(
+            children: [
+              const _SkyDecorations(),
+              SafeArea(
+                child: Column(
+                  children: [
+                    _topBar(),
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 450),
+                        switchInCurve: Curves.easeOutBack,
+                        child: started ? _gameScreen() : _welcomeScreen(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (complete)
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: ConfettiWidget(
+                    confettiController: confetti,
+                    blastDirectionality: BlastDirectionality.explosive,
+                    numberOfParticles: 24,
+                    maxBlastForce: 22,
+                    minBlastForce: 8,
+                    gravity: 0.18,
+                    emissionFrequency: 0.04,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+
+  Widget _topBar() => Padding(
+        padding: const EdgeInsets.fromLTRB(18, 8, 14, 4),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(22)),
+              child: const Row(children: [
+                Icon(Icons.auto_awesome_rounded, color: Color(0xFFFF765F), size: 19),
+                SizedBox(width: 7),
+                Text('ALFABETUL PRIETENOS', style: TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 12, letterSpacing: 0.4)),
+              ]),
+            ),
+            const Spacer(),
+            IconButton.filledTonal(
+              tooltip: 'Ascultă',
+              onPressed: () => say('Salut! Eu sunt Robo. Hai să ne jucăm cu litera A!'),
+              icon: const Icon(Icons.volume_up_rounded),
+            ),
+          ],
+        ),
+      );
+
+  Widget _welcomeScreen() => Padding(
+        key: const ValueKey('welcome'),
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 22),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const _RoboBuddy(size: 116),
+            const SizedBox(height: 12),
+            const Text('Bună! Eu sunt Robo!', textAlign: TextAlign.center, style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 7),
+            Text('Astăzi ne jucăm cu litera…', style: TextStyle(color: ink.withValues(alpha: 0.78), fontSize: 17, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 8),
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(28), boxShadow: const [BoxShadow(color: Color(0x22345A70), blurRadius: 18, offset: Offset(0, 7))]),
+              child: const Text('A a', style: TextStyle(fontSize: 76, height: 1.1, fontWeight: FontWeight.w900, color: Color(0xFFFF765F))),
+            ),
+            const SizedBox(height: 12),
+            const _MiniAirplane(),
+            const Text('A este de la AVION!', style: TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 22),
+            _mainButton('Hai să ne jucăm!', Icons.play_arrow_rounded, begin),
+            const SizedBox(height: 10),
+            Text('Apasă pe difuzor ca să-l asculți pe Robo.', style: TextStyle(color: ink.withValues(alpha: 0.65), fontSize: 12)),
+          ],
+        ),
+      );
+
+  Widget _gameScreen() => Padding(
+        key: const ValueKey('game'),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: Column(
+          children: [
+            const Text('Hai să scriem AVION!', style: TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 5),
+            Text('Trage fiecare literă în căsuța potrivită.', textAlign: TextAlign.center, style: TextStyle(color: ink.withValues(alpha: 0.75), fontSize: 14)),
+            const SizedBox(height: 17),
+            _wordSlots(),
+            const SizedBox(height: 8),
+            Expanded(child: LayoutBuilder(builder: (context, box) => _playground(box.maxWidth, box.maxHeight))),
+            if (complete) _successPanel(),
+            if (!complete)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const _RoboBuddy(size: 48, compact: true),
+                  const SizedBox(width: 10),
+                  Flexible(child: Text(mistakes == 0 ? 'Robo: Știu că poți! Hai!' : 'Robo: Nu-i nimic, încearcă din nou!', style: const TextStyle(color: ink, fontWeight: FontWeight.w800, fontSize: 14))),
+                  IconButton(tooltip: 'Indiciu', onPressed: () => say('Prima literă este A. Caută litera A!'), icon: const Icon(Icons.lightbulb_rounded, color: Color(0xFFE9A526))),
+                ],
+              ),
+            TextButton.icon(onPressed: begin, icon: const Icon(Icons.refresh_rounded), label: const Text('O luăm de la capăt'), style: TextButton.styleFrom(foregroundColor: ink)),
+          ],
+        ),
+      );
+
+  Widget _wordSlots() => Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(5, (index) {
+          final filled = placed[index] != null;
+          return DragTarget<int>(
+            onWillAcceptWithDetails: (_) => !filled && !complete,
+            onAcceptWithDetails: (details) => dropLetter(details.data, index),
+            builder: (context, candidates, rejects) {
+              final hovering = candidates.isNotEmpty;
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: 53,
+                height: 63,
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: filled ? const Color(0xFFB8F0D2) : hovering ? const Color(0xFFFFE49A) : Colors.white.withValues(alpha: 0.9),
+                  borderRadius: BorderRadius.circular(17),
+                  border: Border.all(color: filled ? const Color(0xFF48B987) : teal, width: hovering ? 3.5 : 2),
+                  boxShadow: const [BoxShadow(color: Color(0x1C315B78), blurRadius: 8, offset: Offset(0, 4))],
+                ),
+                child: AnimatedScale(
+                  scale: filled ? 1 : hovering ? 1.08 : 1,
+                  duration: const Duration(milliseconds: 160),
+                  child: Text(placed[index] ?? '·', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: filled ? const Color(0xFF25845B) : const Color(0xFF9BB9C5))),
+                ),
+              );
+            },
+          );
+        }),
+      );
+
+  Widget _playground(double width, double height) {
+    final spots = [
+      Offset(width * 0.10, height * 0.12),
+      Offset(width * 0.64, height * 0.10),
+      Offset(width * 0.36, height * 0.39),
+      Offset(width * 0.08, height * 0.68),
+      Offset(width * 0.66, height * 0.66),
+    ];
+    return AnimatedBuilder(
+      animation: floatAnimation,
+      builder: (context, child) => Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(left: width * 0.34, top: height * 0.02, child: Icon(Icons.cloud_rounded, size: 45, color: Colors.white.withValues(alpha: 0.65))),
+          Positioned(right: width * 0.08, top: height * 0.42, child: Icon(Icons.cloud_rounded, size: 34, color: Colors.white.withValues(alpha: 0.6))),
+          for (var i = 0; i < 5; i++)
+            if (placed[i] == null)
+              Positioned(
+                left: (spots[i].dx + math.sin(floatAnimation.value * math.pi + i) * 5).clamp(0.0, math.max(0.0, width - 78)),
+                top: (spots[i].dy + math.cos(floatAnimation.value * math.pi + i) * 5).clamp(0.0, math.max(0.0, height - 86)),
+                child: Draggable<int>(
+                  data: i,
+                  maxSimultaneousDrags: 1,
+                  feedback: Material(color: Colors.transparent, child: Transform.scale(scale: 1.13, child: _LetterFriend(letter: letters[i], index: i))),
+                  childWhenDragging: Opacity(opacity: 0.18, child: _LetterFriend(letter: letters[i], index: i)),
+                  child: _LetterFriend(letter: letters[i], index: i),
+                ),
+              ),
+          if (complete)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: planeAnimation,
+                  builder: (context, _) {
+                    final t = Curves.easeInOut.transform(planeAnimation.value);
+                    return Stack(children: [
+                      Positioned(
+                        left: -90 + (width + 180) * t,
+                        top: height * 0.30 - math.sin(t * math.pi) * height * 0.20,
+                        child: Transform.rotate(angle: -0.10, child: const Icon(Icons.flight_rounded, size: 92, color: Color(0xFF2878A8))),
+                      ),
+                      Positioned(left: width * 0.22, top: height * 0.12, child: Icon(Icons.star_rounded, size: 28 + 12 * t, color: const Color(0xFFFFC857))),
+                    ]);
+                  },
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _successPanel() => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFF9FE1BD), width: 2)),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.stars_rounded, color: Color(0xFFEBAE35), size: 30),
+            SizedBox(width: 8),
+            Flexible(child: Text('BRAVO! AVIONUL ZBOARĂ!', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF25845B), fontWeight: FontWeight.w900, fontSize: 17))),
+            SizedBox(width: 8),
+            Icon(Icons.celebration_rounded, color: Color(0xFFFF765F), size: 27),
+          ],
+        ),
+      );
+
+  Widget _mainButton(String label, IconData icon, VoidCallback action) => Material(
+        color: teal,
+        borderRadius: BorderRadius.circular(28),
+        elevation: 5,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(28),
+          onTap: action,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 15),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, color: Colors.white, size: 26),
+              const SizedBox(width: 8),
+              Text(label, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+            ]),
+          ),
+        ),
+      );
+}
+
+class _LetterFriend extends StatelessWidget {
+  const _LetterFriend({required this.letter, required this.index});
+  final String letter;
+  final int index;
+
+  static const palettes = [
+    [Color(0xFFFF9677), Color(0xFFE85C54)],
+    [Color(0xFFFFD66E), Color(0xFFF2A83B)],
+    [Color(0xFF83D8D1), Color(0xFF20AAA6)],
+    [Color(0xFF9FC6FF), Color(0xFF5C91D9)],
+    [Color(0xFFC7A8F5), Color(0xFF9670D2)],
+  ];
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 76,
+        height: 82,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: palettes[index % palettes.length]),
+          borderRadius: BorderRadius.circular(25),
+          border: Border.all(color: Colors.white, width: 3),
+          boxShadow: const [BoxShadow(color: Color(0x33315B78), blurRadius: 12, offset: Offset(0, 6))],
+        ),
+        child: Stack(alignment: Alignment.center, children: [
+          Positioned(top: 8, child: Row(children: [_eye(), const SizedBox(width: 8), _eye()])),
+          Padding(
+            padding: const EdgeInsets.only(top: 13),
+            child: Text(letter, style: const TextStyle(color: Colors.white, fontSize: 43, height: 1, fontWeight: FontWeight.w900, shadows: [Shadow(color: Color(0x44315B78), blurRadius: 3, offset: Offset(1, 2))])),
+          ),
+          const Positioned(bottom: 8, child: Text('⌣', style: TextStyle(color: Color(0xFF713E42), fontSize: 19, height: 0.8))),
+        ]),
+      );
+
+  Widget _eye() => Container(width: 7, height: 9, decoration: const BoxDecoration(color: Color(0xFF29475C), shape: BoxShape.circle));
+}
+
+class _RoboBuddy extends StatelessWidget {
+  const _RoboBuddy({required this.size, this.compact = false});
+  final double size;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size * 1.18,
+        height: size * 1.12,
+        child: Stack(alignment: Alignment.center, children: [
+          Positioned(
+            bottom: 0,
+            child: Container(
+              width: size * 0.84,
+              height: size * 0.84,
+              decoration: BoxDecoration(color: const Color(0xFF19B9B2), borderRadius: BorderRadius.circular(size * 0.30), border: Border.all(color: Colors.white, width: compact ? 2 : 4), boxShadow: const [BoxShadow(color: Color(0x33315B78), blurRadius: 12, offset: Offset(0, 5))]),
+            ),
+          ),
+          Positioned(
+            top: size * 0.04,
+            child: Container(
+              width: size * 0.88,
+              height: size * 0.70,
+              decoration: BoxDecoration(color: const Color(0xFFF7FCFF), borderRadius: BorderRadius.circular(size * 0.34), border: Border.all(color: const Color(0xFFB9E9E8), width: compact ? 2 : 3)),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [_roboEye(size * (compact ? 0.08 : 0.12)), SizedBox(width: size * 0.13), _roboEye(size * (compact ? 0.08 : 0.12))]),
+                SizedBox(height: size * 0.045),
+                Container(width: size * 0.23, height: size * 0.07, decoration: BoxDecoration(color: const Color(0xFFFF8B79), borderRadius: BorderRadius.circular(20))),
+              ]),
+            ),
+          ),
+          Positioned(right: 0, top: size * 0.25, child: Transform.rotate(angle: -0.55, child: Container(width: size * 0.22, height: size * 0.12, decoration: BoxDecoration(color: const Color(0xFFF7FCFF), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFB9E9E8), width: 2))))),
+          Positioned(top: 0, child: Container(width: size * 0.16, height: size * 0.11, decoration: BoxDecoration(color: const Color(0xFFFFB64D), borderRadius: BorderRadius.circular(12)))),
+          Positioned(bottom: size * 0.10, child: Icon(Icons.favorite_rounded, color: const Color(0xFFFFA45B), size: size * 0.17)),
+        ]),
+      );
+
+  Widget _roboEye(double eyeSize) => Container(
+        width: eyeSize,
+        height: eyeSize * 1.25,
+        decoration: BoxDecoration(color: const Color(0xFF277EBB), borderRadius: BorderRadius.circular(eyeSize), boxShadow: const [BoxShadow(color: Color(0x553A9BE0), blurRadius: 5)]),
+      );
+}
+
+class _MiniAirplane extends StatelessWidget {
+  const _MiniAirplane();
+  @override
+  Widget build(BuildContext context) => const SizedBox(
+        height: 62,
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(Icons.cloud_rounded, color: Colors.white, size: 33),
+          SizedBox(width: 8),
+          Icon(Icons.flight_rounded, color: Color(0xFF2878A8), size: 62),
+          SizedBox(width: 8),
+          Icon(Icons.cloud_rounded, color: Colors.white, size: 38),
+        ]),
+      );
+}
+
+class _SkyDecorations extends StatelessWidget {
+  const _SkyDecorations();
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: Stack(children: [
+          Positioned(top: 110, right: -14, child: Icon(Icons.wb_sunny_rounded, size: 92, color: const Color(0xFFFFD56D).withValues(alpha: 0.62))),
+          Positioned(top: 210, left: -22, child: Icon(Icons.cloud_rounded, size: 94, color: Colors.white.withValues(alpha: 0.48))),
+          Positioned(bottom: 75, right: -25, child: Icon(Icons.cloud_rounded, size: 110, color: Colors.white.withValues(alpha: 0.45))),
+        ]),
+      );
+}
