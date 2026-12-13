@@ -277,8 +277,8 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
           for (var i = 0; i < 5; i++)
             if (placed[i] == null)
               Positioned(
-                left: (spots[i].dx + math.sin(floatAnimation.value * math.pi + i) * 5).clamp(0.0, math.max(0.0, width - 78)),
-                top: (spots[i].dy + math.cos(floatAnimation.value * math.pi + i) * 5).clamp(0.0, math.max(0.0, height - 86)),
+                left: (spots[i].dx + math.sin(floatAnimation.value * math.pi + i) * 5).clamp(0.0, math.max(0.0, width - 78)).toDouble(),
+                top: (spots[i].dy + math.cos(floatAnimation.value * math.pi + i) * 5).clamp(0.0, math.max(0.0, height - 86)).toDouble(),
                 child: Draggable<int>(
                   data: i,
                   maxSimultaneousDrags: 1,
