@@ -35,28 +35,81 @@ def save_scene(target, filename):
     binary = trimesh.exchange.gltf.export_glb(target)
     (OUT / filename).write_bytes(binary)
 
-# Robo: rounded pearl helmet, turquoise body, luminous eyes and raised waving hand.
-sphere(scene,"Torso",(0,.38,0),(.62,.68,.48),TEAL,4)
-sphere(scene,"Helmet",(0,1.42,.02),(.78,.70,.60),WHITE,4)
-sphere(scene,"Face screen",(0,1.36,.525),(.59,.43,.12),DARK,3)
-for x in (-.23,.23):
-    sphere(scene,"Blue eye",(x,1.48,.635),(.115,.145,.055),BLUE,3)
-    sphere(scene,"Eye sparkle",(x-.025,1.535,.681),(.035,.045,.018),WHITE,2)
-for i in range(7):
-    x=-.13+i*.043; y=1.18+.07*(1-(x/.13)**2)
-    sphere(scene,"Smile",(x,y,.646),(.023,.023,.018),PINK,2)
-rod(scene,"Antenna",(0,2.04,0),(0,2.22,0),.055,TEAL)
-sphere(scene,"Orange antenna tip",(0,2.30,0),(.13,.13,.13),ORANGE)
-rod(scene,"Left arm",(-.53,.70,0),(-.83,.43,.05),.13,WHITE)
-sphere(scene,"Left hand",(-.88,.39,.05),(.16,.16,.15),ORANGE)
-rod(scene,"Raised right arm",(.53,.70,0),(.82,.96,.08),.13,WHITE)
-sphere(scene,"Waving hand",(.86,1.04,.08),(.17,.17,.16),WHITE)
-for x in (-.32,.32):
-    rod(scene,"Leg",(x,0,0),(x,-.18,0),.12,WHITE)
-    sphere(scene,"Foot",(x,-.23,.08),(.24,.14,.31),TEAL)
-sphere(scene,"Chest badge",(0,.48,.49),(.22,.22,.07),ORANGE)
-sphere(scene,"Heart left",(-.06,.51,.57),(.075,.08,.05),PINK)
-sphere(scene,"Heart right",(.06,.51,.57),(.075,.08,.05),PINK)
+# Robo: premium toy-like mascot with layered pearl shell, expressive face and detailed limbs.
+# All parts are separate named meshes so the model can later be rigged in Blender.
+def capsule(target, name, a, b, radius, material):
+    a,b=np.asarray(a,float),np.asarray(b,float)
+    direction=b-a
+    length=float(np.linalg.norm(direction))
+    shaft=trimesh.creation.cylinder(radius=radius,height=length,sections=48)
+    shaft.apply_transform(trimesh.geometry.align_vectors([0,0,1],direction))
+    shaft.apply_translation((a+b)/2)
+    shaft.visual=trimesh.visual.TextureVisuals(material=material)
+    target.add_geometry(shaft,node_name=name+" shaft",geom_name=name+" shaft")
+    sphere(target,name+" joint A",a,(radius,radius,radius),material,3)
+    sphere(target,name+" joint B",b,(radius,radius,radius),material,3)
+
+# Rounded torso and separate belly shell.
+sphere(scene,"Torso pearl shell",(0,.40,0),(.66,.72,.52),WHITE,5)
+sphere(scene,"Turquoise belly panel",(0,.37,.465),(.49,.48,.105),TEAL,4)
+sphere(scene,"Neck collar",(0,.94,0),(.30,.16,.29),ORANGE,3)
+# Oversized helmet with cheek-side ear caps.
+sphere(scene,"Helmet pearl shell",(0,1.52,.015),(.82,.73,.64),WHITE,5)
+sphere(scene,"Left ear cap",(-.78,1.48,0),(.15,.22,.20),TEAL,4)
+sphere(scene,"Right ear cap",(.78,1.48,0),(.15,.22,.20),TEAL,4)
+# Deep curved-looking visor with layered glass rim.
+sphere(scene,"Visor teal rim",(0,1.52,.505),(.665,.475,.205),TEAL,4)
+sphere(scene,"Glossy dark face glass",(0,1.53,.565),(.615,.425,.17),DARK,5)
+# Big expressive eyes: white sclera, blue irises, dark pupils and two highlights.
+for x in (-.245,.245):
+    sphere(scene,"Eye white",(x,1.62,.704),(.175,.205,.075),WHITE,4)
+    sphere(scene,"Iris electric blue",(x+.018,1.615,.766),(.112,.142,.052),BLUE,4)
+    sphere(scene,"Pupil deep navy",(x+.025,1.61,.808),(.060,.090,.026),DARK,3)
+    sphere(scene,"Eye main sparkle",(x-.018,1.675,.831),(.035,.045,.018),WHITE,3)
+    sphere(scene,"Eye micro sparkle",(x+.055,1.575,.832),(.016,.020,.012),WHITE,2)
+# Curved smiling mouth built as a smooth sequence of tiny rounded segments.
+smile_points=[]
+for t in np.linspace(-1,1,13):
+    smile_points.append((float(t*.17),float(1.34-.075*(1-t*t)),.735))
+for idx,(a,b) in enumerate(zip(smile_points[:-1],smile_points[1:])):
+    capsule(scene,"Smile curve "+str(idx),a,b,.018,PINK)
+# Soft blush discs on the visor.
+for x in (-.43,.43):
+    sphere(scene,"Rosy cheek",(x,1.38,.69),(.075,.045,.025),PINK,3)
+# Antenna with a metallic collar and orange luminous-looking tip.
+capsule(scene,"Antenna stem",(0,2.13,0),(0,2.34,0),.052,TEAL)
+sphere(scene,"Antenna collar",(0,2.13,0),(.105,.055,.105),ORANGE,3)
+sphere(scene,"Antenna orange orb",(0,2.43,0),(.145,.145,.145),ORANGE,5)
+sphere(scene,"Antenna highlight",(-.045,2.48,.105),(.038,.038,.025),WHITE,3)
+# Articulated shoulders, arms and hands; raised right arm reads as a friendly wave.
+for x in (-.60,.60):
+    sphere(scene,"Shoulder joint",(x,.78,0),(.19,.19,.19),ORANGE,4)
+capsule(scene,"Left upper arm",(-.60,.78,0),(-.83,.55,.06),.125,WHITE)
+capsule(scene,"Left forearm",(-.83,.55,.06),(-.91,.37,.12),.105,TEAL)
+sphere(scene,"Left palm",(-.92,.31,.14),(.17,.14,.12),WHITE,4)
+for j in range(3):
+    dx=(j-1)*.085
+    capsule(scene,"Left finger "+str(j),(-.92+dx,.30,.15),(-.94+dx,.19,.17),.042,WHITE)
+capsule(scene,"Raised upper arm",(.60,.78,0),(.79,1.02,.04),.13,WHITE)
+capsule(scene,"Raised forearm",(.79,1.02,.04),(.91,1.18,.08),.105,TEAL)
+sphere(scene,"Waving palm",(.94,1.28,.09),(.17,.18,.12),WHITE,4)
+for j in range(4):
+    dx=(j-1.5)*.075
+    capsule(scene,"Wave finger "+str(j),(.94+dx,1.36,.09),(.97+dx,1.53-(abs(j-1.5)*.035),.10),.043,WHITE)
+# Short rounded legs and oversized toy boots.
+for x in (-.34,.34):
+    capsule(scene,"Leg", (x,.00,0),(x,-.23,.015),.13,WHITE)
+    sphere(scene,"Turquoise boot",(x,-.29,.11),(.27,.16,.34),TEAL,4)
+    sphere(scene,"Boot sole",(x,-.39,.12),(.25,.055,.30),ORANGE,3)
+# Chest emblem: orange medallion and a clearly visible heart.
+sphere(scene,"Chest medallion",(0,.43,.57),(.205,.205,.075),ORANGE,4)
+sphere(scene,"Heart left lobe",(-.065,.47,.645),(.085,.085,.045),PINK,4)
+sphere(scene,"Heart right lobe",(.065,.47,.645),(.085,.085,.045),PINK,4)
+sphere(scene,"Heart point",(0,.375,.65),(.095,.105,.045),PINK,4)
+# Tiny shoulder accents add visual finish.
+for x in (-.60,.60):
+    sphere(scene,"Shoulder accent",(x,.78,.15),(.055,.055,.035),ORANGE,3)
+
 OUT.mkdir(parents=True,exist_ok=True)
 save_scene(scene,"robo.glb")
 
