@@ -75,6 +75,26 @@ jobs:
           print('Verified Android embedding v2 manifest:')
           print(open(path, encoding='utf-8').read())
           PY
+      - name: Set Android minimum SDK for embedded 3D viewer
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path('android/app/build.gradle')
+          if not path.exists():
+              path = Path('android/app/build.gradle.kts')
+          text = path.read_text()
+          if path.suffix == '.kts':
+              text, count = re.subn(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', text)
+          else:
+              text, count = re.subn(r'minSdkVersion\s+flutter\.minSdkVersion', 'minSdkVersion 24', text)
+              if count == 0:
+                  text, count = re.subn(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', text)
+          if count == 0 and not re.search(r'minSdk(?:Version)?\s*(?:=\s*)?24', text):
+              raise SystemExit('Could not set Android minSdk to 24')
+          path.write_text(text)
+          print('Android minimum SDK set to 24')
+          PY
       - name: Get dependencies
         run: flutter pub get
       - name: Build release APK (retry transient Maven errors)
