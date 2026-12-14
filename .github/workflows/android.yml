@@ -23,6 +23,27 @@ jobs:
         run: flutter doctor -v
       - name: Generate Android platform files
         run: flutter create --platforms=android --project-name alfabetul_robo .
+      - name: Generate bundled 3D assets
+        run: |
+          python -m pip install --disable-pip-version-check trimesh numpy
+          python tool/generate_3d_assets.py
+      - name: Configure Android 3D viewer permissions
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          path = 'android/app/src/main/AndroidManifest.xml'
+          tree = ET.parse(path)
+          root = tree.getroot()
+          ns = 'http://schemas.android.com/apk/res/android'
+          root.set('{' + ns + '}usesCleartextTraffic', 'true')
+          permission = 'http://schemas.android.com/apk/res/android'
+          has_internet = any(node.tag == 'uses-permission' and node.get('{' + permission + '}name') == 'android.permission.INTERNET' for node in root)
+          if not has_internet:
+              node = ET.Element('uses-permission')
+              node.set('{' + ns + '}name', 'android.permission.INTERNET')
+              root.insert(0, node)
+          tree.write(path, encoding='utf-8', xml_declaration=True)
+          PY
       - name: Get dependencies
         run: flutter pub get
       - name: Build release APK (retry transient Maven errors)
