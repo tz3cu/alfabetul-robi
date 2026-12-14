@@ -54,9 +54,37 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
   Future<void> _prepareVoice() async {
     try {
       await tts.setLanguage('ro-RO');
-      await tts.setSpeechRate(0.42);
-      await tts.setPitch(voicePitch);
-      await tts.awaitSpeakCompletion(false);
+      // Prefer a natural Romanian female voice when the Android TTS engine
+      // exposes one. Pitch alone does not turn a voice into a female voice.
+      final rawVoices = await tts.getVoices;
+      if (rawVoices is List) {
+        final voices = rawVoices
+            .whereType<Map>()
+            .map((voice) => Map<String, String>.from(
+                  voice.map((key, value) => MapEntry('$key', '$value')),
+                ))
+            .where((voice) {
+              final language = (voice['locale'] ?? voice['language'] ?? '')
+                  .toLowerCase().replaceAll('_', '-');
+              return language == 'ro-ro' || language == 'ro';
+            })
+            .toList();
+        if (voices.isNotEmpty) {
+          voices.sort((a, b) {
+            final aText = '${a['name']} ${a['gender']} ${a['quality']}'.toLowerCase();
+            final bText = '${b['name']} ${b['gender']} ${b['quality']}'.toLowerCase();
+            int score(String value) =>
+                (value.contains('female') ? 4 : 0) +
+                (value.contains('natural') ? 3 : 0) +
+                (value.contains('enhanced') || value.contains('high') ? 2 : 0);
+            return score(bText).compareTo(score(aText));
+          });
+          await tts.setVoice(voices.first);
+        }
+      }
+      await tts.setSpeechRate(0.38);
+      await tts.setPitch(1.02);
+      await tts.awaitSpeakCompletion(true);
     } catch (_) {}
   }
 
@@ -102,10 +130,10 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
   }
 
   Future<void> _toggleVoiceStyle() async {
-    voicePitch = voicePitch < 1.13 ? 1.20 : 1.08;
+    voicePitch = voicePitch < 1.13 ? 1.02 : 1.08;
     try {
       await tts.setPitch(voicePitch);
-      await say(voicePitch > 1.13
+      await say(voicePitch > 1.05
           ? 'Bună! Hai să ne jucăm împreună!'
           : 'Bună! Eu sunt Robo și mă bucur să te cunosc!');
     } catch (_) {}
@@ -142,9 +170,9 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
       confetti.play();
       _playSound(3);
       planeAnimation.forward();
-      say('Uraaa! Ai scris AVION! Privește avionul cum zboară!');
+      say('Bravo! Super! Foarte bine! Ai format cuvântul AVION! Privește avionul cum zboară!');
     } else {
-      say('Bravo! Ai găsit litera ' + letters[piece] + '.');
+      // Keep spoken praise for the end of the whole word, not each letter.
     }
   }
 
