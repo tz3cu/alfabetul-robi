@@ -5,7 +5,7 @@ import 'package:confetti/confetti.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:glbview/glbview.dart';
+import 'package:model_viewer_plus/model_viewer_plus.dart';
 
 void main() => runApp(const AlfabetulPrietenosApp());
 
@@ -473,15 +473,21 @@ class _Robo3D extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
         width: size * 1.35,
         height: size * 1.35,
-        child: GlbView.asset(
-          'assets/robo.glb',
-          width: size * 1.35,
-          height: size * 1.35,
+        child: ModelViewer(
+          src: 'assets/robo.glb',
+          alt: 'Robo, prietenul robot al copiilor',
+          backgroundColor: Colors.transparent,
+          autoPlay: true,
+          animationName: 'Robo_Friendly_Wave',
+          cameraControls: false,
+          disableZoom: true,
           autoRotate: true,
-          autoRotateDegreesPerSecond: 14,
-          gestures: GlbGesture.none,
-          glossy: true,
-          errorBuilder: (context, error) => _RoboBuddy(size: size),
+          autoRotateDelay: 900,
+          rotationPerSecond: '12deg',
+          shadowIntensity: 0.35,
+          shadowSoftness: 0.8,
+          exposure: 1.15,
+          cameraOrbit: '0deg 75deg 2.6m',
         ),
       );
 }
@@ -494,16 +500,18 @@ class _Airplane3D extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
         width: size * 1.5,
         height: size,
-        child: GlbView.asset(
-          'assets/airplane.glb',
-          width: size * 1.5,
-          height: size,
-          autoRotate: true,
-          autoRotateDegreesPerSecond: 22,
-          gestures: GlbGesture.none,
-          glossy: true,
-          errorBuilder: (context, error) =>
-              Icon(Icons.flight_rounded, size: size, color: const Color(0xFF2878A8)),
+        child: ModelViewer(
+          src: 'assets/airplane.glb',
+          alt: 'Avion albastru de jucărie',
+          backgroundColor: Colors.transparent,
+          autoPlay: true,
+          cameraControls: false,
+          disableZoom: true,
+          autoRotate: false,
+          shadowIntensity: 0.25,
+          shadowSoftness: 0.7,
+          exposure: 1.2,
+          cameraOrbit: '0deg 75deg 2.3m',
         ),
       );
 }
@@ -540,28 +548,18 @@ class _LetterFriend extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(23),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              GlbView.asset(
-                'assets/letter_${letter.toLowerCase()}.glb',
-                width: 82,
-                height: 88,
-                autoRotate: true,
-                autoRotateDegreesPerSecond: 28,
-                gestures: GlbGesture.none,
-                glossy: true,
-                errorBuilder: (context, error) => Text(
-                  letter,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 56,
-                    fontWeight: FontWeight.w900,
-                    shadows: [Shadow(color: Color(0x66315B78), blurRadius: 5, offset: Offset(0, 4))],
-                  ),
-                ),
-              ),
-            ],
+          child: ModelViewer(
+            src: 'assets/letter_${letter.toLowerCase()}.glb',
+            alt: 'Litera animată ${letter}',
+            backgroundColor: Colors.transparent,
+            cameraControls: false,
+            disableZoom: true,
+            autoRotate: true,
+            autoRotateDelay: 0,
+            rotationPerSecond: '22deg',
+            shadowIntensity: 0.2,
+            exposure: 1.1,
+            cameraOrbit: '0deg 75deg 2.2m',
           ),
         ),
       );
