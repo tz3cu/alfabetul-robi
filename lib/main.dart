@@ -5,7 +5,7 @@ import 'package:confetti/confetti.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:flutter_3d_controller/flutter_3d_controller.dart';
+import 'package:glbview/glbview.dart';
 
 void main() => runApp(const AlfabetulPrietenosApp());
 
@@ -430,18 +430,10 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
       );
 }
 
-class _LetterFriend extends StatefulWidget {
+class _LetterFriend extends StatelessWidget {
   const _LetterFriend({required this.letter, required this.index});
   final String letter;
   final int index;
-
-  @override
-  State<_LetterFriend> createState() => _LetterFriendState();
-}
-
-class _LetterFriendState extends State<_LetterFriend> {
-  late final Flutter3DController controller;
-  bool failed = false;
 
   static const palettes = [
     [Color(0xFFFF9677), Color(0xFFE85C54)],
@@ -452,12 +444,6 @@ class _LetterFriendState extends State<_LetterFriend> {
   ];
 
   @override
-  void initState() {
-    super.initState();
-    controller = Flutter3DController();
-  }
-
-  @override
   Widget build(BuildContext context) => Container(
         width: 82,
         height: 88,
@@ -465,7 +451,7 @@ class _LetterFriendState extends State<_LetterFriend> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: palettes[widget.index % palettes.length],
+            colors: palettes[index % palettes.length],
           ),
           borderRadius: BorderRadius.circular(26),
           border: Border.all(color: Colors.white.withValues(alpha: .96), width: 2.5),
@@ -479,119 +465,27 @@ class _LetterFriendState extends State<_LetterFriend> {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              if (failed)
-                Text(widget.letter, style: const TextStyle(
-                  color: Colors.white, fontSize: 56, fontWeight: FontWeight.w900,
-                  shadows: [Shadow(color: Color(0x66315B78), blurRadius: 5, offset: Offset(0, 4))],
-                ))
-              else
-                Positioned.fill(
-                  child: Flutter3DViewer(
-                    src: 'assets/letter_${widget.letter.toLowerCase()}.gltf',
-                    controller: controller,
-                    enableTouch: false,
-                    activeGestureInterceptor: false,
-                    progressBarColor: Colors.transparent,
-                    onLoad: (_) => controller.startRotation(rotationSpeed: 3),
-                    onError: (_) {
-                      if (mounted) setState(() => failed = true);
-                    },
-                  ),
-                ),
-              Positioned(
-                top: 5,
-                left: 9,
-                right: 9,
-                child: IgnorePointer(
-                  child: Container(
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: .18),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
+              GlbView.asset(
+                'assets/letter_${letter.toLowerCase()}.glb',
+                width: 82,
+                height: 88,
+                autoRotate: true,
+                autoRotateDegreesPerSecond: 28,
+                gestures: GlbGesture.none,
+                glossy: true,
+                errorBuilder: (context, error) => Text(
+                  letter,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 56,
+                    fontWeight: FontWeight.w900,
+                    shadows: [Shadow(color: Color(0x66315B78), blurRadius: 5, offset: Offset(0, 4))],
                   ),
                 ),
               ),
             ],
           ),
         ),
-      );
-}
-
-
-class _Robo3D extends StatefulWidget {
-  const _Robo3D({required this.size});
-  final double size;
-
-  @override
-  State<_Robo3D> createState() => _Robo3DState();
-}
-
-class _Robo3DState extends State<_Robo3D> {
-  late final Flutter3DController controller;
-  bool failed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    controller = Flutter3DController();
-  }
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        width: widget.size * 1.35,
-        height: widget.size * 1.35,
-        child: failed
-            ? _RoboBuddy(size: widget.size)
-            : Flutter3DViewer(
-                src: 'assets/robo.gltf',
-                controller: controller,
-                enableTouch: false,
-                activeGestureInterceptor: false,
-                progressBarColor: Colors.transparent,
-                onLoad: (_) => controller.startRotation(rotationSpeed: 2),
-                onError: (_) {
-                  if (mounted) setState(() => failed = true);
-                },
-              ),
-      );
-}
-
-class _Airplane3D extends StatefulWidget {
-  const _Airplane3D({required this.size});
-  final double size;
-
-  @override
-  State<_Airplane3D> createState() => _Airplane3DState();
-}
-
-class _Airplane3DState extends State<_Airplane3D> {
-  late final Flutter3DController controller;
-  bool failed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    controller = Flutter3DController();
-  }
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        width: widget.size * 1.5,
-        height: widget.size,
-        child: failed
-            ? Icon(Icons.flight_rounded, size: widget.size, color: const Color(0xFF2878A8))
-            : Flutter3DViewer(
-                src: 'assets/airplane.gltf',
-                controller: controller,
-                enableTouch: false,
-                activeGestureInterceptor: false,
-                progressBarColor: Colors.transparent,
-                onLoad: (_) => controller.startRotation(rotationSpeed: 2),
-                onError: (_) {
-                  if (mounted) setState(() => failed = true);
-                },
-              ),
       );
 }
 
