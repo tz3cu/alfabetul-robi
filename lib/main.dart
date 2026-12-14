@@ -237,7 +237,7 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const _Robo3D(size: 126),
+            _Robo3D(size: 126),
             const SizedBox(height: 12),
             const Text('Bună! Eu sunt Robo!', textAlign: TextAlign.center, style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
             const SizedBox(height: 7),
@@ -249,7 +249,7 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
               child: const Text('A a', style: TextStyle(fontSize: 76, height: 1.1, fontWeight: FontWeight.w900, color: Color(0xFFFF765F))),
             ),
             const SizedBox(height: 12),
-            const _Airplane3D(size: 76),
+            _Airplane3D(size: 76),
             const Text('A este de la AVION!', style: TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900)),
             const SizedBox(height: 22),
             _mainButton('Hai să ne jucăm!', Icons.play_arrow_rounded, begin),
@@ -382,7 +382,7 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
                       Positioned(
                         left: -90 + (width + 180) * t,
                         top: height * 0.30 - math.sin(t * math.pi) * height * 0.20,
-                        child: Transform.rotate(angle: -0.10, child: const _Airplane3D(size: 82)),
+                        child: Transform.rotate(angle: -0.10, child: _Airplane3D(size: 82)),
                       ),
                       Positioned(left: width * 0.22, top: height * 0.12, child: Icon(Icons.star_rounded, size: 28 + 12 * t, color: const Color(0xFFFFC857))),
                     ]);
@@ -515,6 +515,83 @@ class _LetterFriendState extends State<_LetterFriend> {
             ],
           ),
         ),
+      );
+}
+
+
+class _Robo3D extends StatefulWidget {
+  const _Robo3D({required this.size});
+  final double size;
+
+  @override
+  State<_Robo3D> createState() => _Robo3DState();
+}
+
+class _Robo3DState extends State<_Robo3D> {
+  late final Flutter3DController controller;
+  bool failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Flutter3DController();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: widget.size * 1.35,
+        height: widget.size * 1.35,
+        child: failed
+            ? _RoboBuddy(size: widget.size)
+            : Flutter3DViewer(
+                src: 'assets/robo.gltf',
+                controller: controller,
+                enableTouch: false,
+                activeGestureInterceptor: false,
+                progressBarColor: Colors.transparent,
+                onLoad: (_) => controller.startRotation(rotationSpeed: 2),
+                onError: (_) {
+                  if (mounted) setState(() => failed = true);
+                },
+              ),
+      );
+}
+
+class _Airplane3D extends StatefulWidget {
+  const _Airplane3D({required this.size});
+  final double size;
+
+  @override
+  State<_Airplane3D> createState() => _Airplane3DState();
+}
+
+class _Airplane3DState extends State<_Airplane3D> {
+  late final Flutter3DController controller;
+  bool failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Flutter3DController();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: widget.size * 1.5,
+        height: widget.size,
+        child: failed
+            ? Icon(Icons.flight_rounded, size: widget.size, color: const Color(0xFF2878A8))
+            : Flutter3DViewer(
+                src: 'assets/airplane.gltf',
+                controller: controller,
+                enableTouch: false,
+                activeGestureInterceptor: false,
+                progressBarColor: Colors.transparent,
+                onLoad: (_) => controller.startRotation(rotationSpeed: 2),
+                onError: (_) {
+                  if (mounted) setState(() => failed = true);
+                },
+              ),
       );
 }
 
