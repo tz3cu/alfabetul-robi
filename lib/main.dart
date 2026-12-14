@@ -430,6 +430,49 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
       );
 }
 
+class _Robo3D extends StatelessWidget {
+  const _Robo3D({required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size * 1.35,
+        height: size * 1.35,
+        child: GlbView.asset(
+          'assets/robo.glb',
+          width: size * 1.35,
+          height: size * 1.35,
+          autoRotate: true,
+          autoRotateDegreesPerSecond: 14,
+          gestures: GlbGesture.none,
+          glossy: true,
+          errorBuilder: (context, error) => _RoboBuddy(size: size),
+        ),
+      );
+}
+
+class _Airplane3D extends StatelessWidget {
+  const _Airplane3D({required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size * 1.5,
+        height: size,
+        child: GlbView.asset(
+          'assets/airplane.glb',
+          width: size * 1.5,
+          height: size,
+          autoRotate: true,
+          autoRotateDegreesPerSecond: 22,
+          gestures: GlbGesture.none,
+          glossy: true,
+          errorBuilder: (context, error) =>
+              Icon(Icons.flight_rounded, size: size, color: const Color(0xFF2878A8)),
+        ),
+      );
+}
+
 class _LetterFriend extends StatelessWidget {
   const _LetterFriend({required this.letter, required this.index});
   final String letter;
