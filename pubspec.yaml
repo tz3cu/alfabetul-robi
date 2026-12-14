@@ -24,3 +24,8 @@ flutter:
   assets:
     - assets/robo.gltf
     - assets/airplane.gltf
+    - assets/letter_a.gltf
+    - assets/letter_v.gltf
+    - assets/letter_i.gltf
+    - assets/letter_o.gltf
+    - assets/letter_n.gltf
