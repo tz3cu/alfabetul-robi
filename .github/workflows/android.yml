@@ -21,8 +21,10 @@ jobs:
           cache: true
       - name: Flutter doctor
         run: flutter doctor -v
-      - name: Generate Android platform files
-        run: flutter create --platforms=android --project-name alfabetul_robo .
+      - name: Regenerate clean Android platform files
+        run: |
+          rm -rf android
+          flutter create --platforms=android --project-name alfabetul_robo .
       - name: Generate bundled 3D assets
         run: |
           python -m pip install --disable-pip-version-check trimesh numpy
