@@ -430,10 +430,18 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
       );
 }
 
-class _LetterFriend extends StatelessWidget {
+class _LetterFriend extends StatefulWidget {
   const _LetterFriend({required this.letter, required this.index});
   final String letter;
   final int index;
+
+  @override
+  State<_LetterFriend> createState() => _LetterFriendState();
+}
+
+class _LetterFriendState extends State<_LetterFriend> {
+  late final Flutter3DController controller;
+  bool failed = false;
 
   static const palettes = [
     [Color(0xFFFF9677), Color(0xFFE85C54)],
@@ -444,118 +452,69 @@ class _LetterFriend extends StatelessWidget {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    controller = Flutter3DController();
+  }
+
+  @override
   Widget build(BuildContext context) => Container(
-        width: 76,
-        height: 82,
+        width: 82,
+        height: 88,
         decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: palettes[index % palettes.length]),
-          borderRadius: BorderRadius.circular(25),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.96), width: 3),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: palettes[widget.index % palettes.length],
+          ),
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: Colors.white.withValues(alpha: .96), width: 2.5),
           boxShadow: const [
-            BoxShadow(color: Color(0x55315B78), blurRadius: 14, offset: Offset(0, 8)),
-            BoxShadow(color: Color(0x55FFFFFF), blurRadius: 3, offset: Offset(-2, -3)),
+            BoxShadow(color: Color(0x55315B78), blurRadius: 15, offset: Offset(0, 8)),
+            BoxShadow(color: Color(0x66FFFFFF), blurRadius: 4, offset: Offset(-2, -3)),
           ],
         ),
-        child: Stack(alignment: Alignment.center, children: [
-          Positioned(top: 5, left: 9, right: 9, child: Container(height: 10, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(20)))),
-          Positioned(top: 8, child: Row(children: [_eye(), const SizedBox(width: 8), _eye()])),
-          Positioned(left: 9, top: 42, child: Container(width: 10, height: 6, decoration: BoxDecoration(color: const Color(0xFFFFB2A7).withValues(alpha: 0.8), borderRadius: BorderRadius.circular(9)))),
-          Positioned(right: 9, top: 42, child: Container(width: 10, height: 6, decoration: BoxDecoration(color: const Color(0xFFFFB2A7).withValues(alpha: 0.8), borderRadius: BorderRadius.circular(9)))),
-          Padding(
-            padding: const EdgeInsets.only(top: 13),
-            child: Text(letter, style: const TextStyle(color: Colors.white, fontSize: 43, height: 1, fontWeight: FontWeight.w900, shadows: [Shadow(color: Color(0x44315B78), blurRadius: 3, offset: Offset(1, 2))])),
-          ),
-          const Positioned(bottom: 8, child: Text('⌣', style: TextStyle(color: Color(0xFF713E42), fontSize: 19, height: 0.8))),
-        ]),
-      );
-
-  Widget _eye() => Container(width: 7, height: 9, decoration: const BoxDecoration(color: Color(0xFF29475C), shape: BoxShape.circle));
-}
-
-
-class _Robo3D extends StatefulWidget {
-  const _Robo3D({required this.size});
-  final double size;
-
-  @override
-  State<_Robo3D> createState() => _Robo3DState();
-}
-
-class _Robo3DState extends State<_Robo3D> {
-  late final Flutter3DController controller;
-  bool failed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    controller = Flutter3DController();
-  }
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        width: widget.size * 1.38,
-        height: widget.size * 1.38,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(colors: [
-              Colors.white.withValues(alpha: 0.88),
-              const Color(0xFFBDEFF0).withValues(alpha: 0.12),
-              Colors.transparent,
-            ]),
-          ),
-          child: failed
-              ? const Center(child: _RoboBuddy(size: 116))
-              : Flutter3DViewer(
-                  src: 'assets/robo.gltf',
-                  controller: controller,
-                  enableTouch: false,
-                  activeGestureInterceptor: false,
-                  progressBarColor: Colors.transparent,
-                  onLoad: (_) => controller.startRotation(rotationSpeed: 5),
-                  onError: (_) {
-                    if (mounted) setState(() => failed = true);
-                  },
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(23),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (failed)
+                Text(widget.letter, style: const TextStyle(
+                  color: Colors.white, fontSize: 56, fontWeight: FontWeight.w900,
+                  shadows: [Shadow(color: Color(0x66315B78), blurRadius: 5, offset: Offset(0, 4))],
+                ))
+              else
+                Positioned.fill(
+                  child: Flutter3DViewer(
+                    src: 'assets/letter_${widget.letter.toLowerCase()}.gltf',
+                    controller: controller,
+                    enableTouch: false,
+                    activeGestureInterceptor: false,
+                    progressBarColor: Colors.transparent,
+                    onLoad: (_) => controller.startRotation(rotationSpeed: 3),
+                    onError: (_) {
+                      if (mounted) setState(() => failed = true);
+                    },
+                  ),
                 ),
-        ),
-      );
-}
-
-class _Airplane3D extends StatefulWidget {
-  const _Airplane3D({required this.size});
-  final double size;
-
-  @override
-  State<_Airplane3D> createState() => _Airplane3DState();
-}
-
-class _Airplane3DState extends State<_Airplane3D> {
-  late final Flutter3DController controller;
-  bool failed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    controller = Flutter3DController();
-  }
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        width: widget.size * 1.55,
-        height: widget.size * 1.12,
-        child: failed
-            ? const Icon(Icons.flight_rounded, size: 66, color: Color(0xFF2878A8))
-            : Flutter3DViewer(
-                src: 'assets/airplane.gltf',
-                controller: controller,
-                enableTouch: false,
-                activeGestureInterceptor: false,
-                progressBarColor: Colors.transparent,
-                onLoad: (_) => controller.startRotation(rotationSpeed: 8),
-                onError: (_) {
-                  if (mounted) setState(() => failed = true);
-                },
+              Positioned(
+                top: 5,
+                left: 9,
+                right: 9,
+                child: IgnorePointer(
+                  child: Container(
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: .18),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                ),
               ),
+            ],
+          ),
+        ),
       );
 }
 
