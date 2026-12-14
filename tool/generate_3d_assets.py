@@ -31,11 +31,9 @@ def rod(target,name,a,b,r,material):
     target.add_geometry(m,node_name=name,geom_name=name)
 
 def save_scene(target, filename):
-    exported=trimesh.exchange.gltf.export_gltf(target)
-    doc=json.loads(exported["model.gltf"])
-    for buffer in doc.get("buffers",[]):
-        buffer["uri"]="data:application/octet-stream;base64,"+base64.b64encode(exported[buffer["uri"]]).decode("ascii")
-    (OUT/filename).write_text(json.dumps(doc,separators=(",",":")),encoding="utf-8")
+    # Binary GLB keeps geometry and materials self-contained for the native renderer.
+    binary = trimesh.exchange.gltf.export_glb(target)
+    (OUT / filename).write_bytes(binary)
 
 # Robo: rounded pearl helmet, turquoise body, luminous eyes and raised waving hand.
 sphere(scene,"Torso",(0,.38,0),(.62,.68,.48),TEAL,4)
@@ -60,7 +58,7 @@ sphere(scene,"Chest badge",(0,.48,.49),(.22,.22,.07),ORANGE)
 sphere(scene,"Heart left",(-.06,.51,.57),(.075,.08,.05),PINK)
 sphere(scene,"Heart right",(.06,.51,.57),(.075,.08,.05),PINK)
 OUT.mkdir(parents=True,exist_ok=True)
-save_scene(scene,"robo.gltf")
+save_scene(scene,"robo.glb")
 
 # Small toy airplane for the lesson intro and the success fly-by.
 plane=trimesh.Scene()
@@ -81,7 +79,7 @@ sphere(plane,"Cockpit",(.42,.18,0),(.30,.16,.18),GLASS)
 rod(plane,"Propeller shaft",(1.25,0,0),(1.43,0,0),.055,NAVY)
 box("Propeller blade",(.08,.72,.10),(1.45,0,0),GOLD)
 box("Propeller cross blade",(.08,.10,.72),(1.45,0,0),GOLD)
-save_scene(plane,"airplane.gltf")
+save_scene(plane,"airplane.glb")
 print("Generated Robo and airplane 3D assets.")
 
 
@@ -123,5 +121,5 @@ for letter, segments in LETTER_SEGMENTS.items():
         sphere(letter_scene,"Blue pupil",(eye_x,face_y,.19),(.032,.042,.02),BLUE,2)
     sphere(letter_scene,"Happy cheek left",(-.27,face_y-.13,.12),(.055,.035,.025),PINK,2)
     sphere(letter_scene,"Happy cheek right",(.27,face_y-.13,.12),(.055,.035,.025),PINK,2)
-    save_scene(letter_scene,"letter_"+letter+".gltf")
+    save_scene(letter_scene,"letter_"+letter+".glb")
 print("Generated five rounded 3D letter toys.")
