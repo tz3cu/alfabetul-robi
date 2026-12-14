@@ -63,9 +63,9 @@ def rod(name, a, b, radius, mat, vertices=32):
     bpy.ops.mesh.primitive_cylinder_add(vertices=vertices, radius=radius, depth=d.length, location=mid)
     o=bpy.context.object; o.name=name; o.rotation_mode="QUATERNION"; o.rotation_quaternion=d.to_track_quat("Z","Y")
     o.data.materials.append(mat); smooth(o)
-    uv(name+" rounded end A",a,(radius,radius,radius),mat,24,16)
-    uv(name+" rounded end B",b,(radius,radius,radius),mat,24,16)
-    return o
+    cap_a = uv(name+" rounded end A",a,(radius,radius,radius),mat,24,16)
+    cap_b = uv(name+" rounded end B",b,(radius,radius,radius),mat,24,16)
+    return [o, cap_a, cap_b]
 
 def curve(name, points, radius, mat):
     c=bpy.data.curves.new(name,"CURVE"); c.dimensions="3D"; c.bevel_depth=radius; c.bevel_resolution=5
@@ -105,13 +105,15 @@ def make_robo():
     bpy.ops.object.mode_set(mode="OBJECT"); rig.select_set(False)
 
     def attach(o, bname):
-        # Preserve the authored world-space placement while binding each rigid
-        # part to its own bone. This avoids shifting parts by the bone offset.
-        world_matrix = o.matrix_world.copy()
-        o.parent = rig
-        o.parent_type = "BONE"
-        o.parent_bone = bname
-        o.matrix_world = world_matrix
+        # Preserve placement and bind every piece of a capsule (shaft + caps)
+        # to the same bone so no joints are left floating during animation.
+        objects = o if isinstance(o, list) else [o]
+        for part in objects:
+            world_matrix = part.matrix_world.copy()
+            part.parent = rig
+            part.parent_type = "BONE"
+            part.parent_bone = bname
+            part.matrix_world = world_matrix
         return o
 
     # Main shell, layered chest and helmet.
