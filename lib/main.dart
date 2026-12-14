@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:confetti/confetti.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
@@ -30,6 +32,8 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
   static const letters = ['A', 'V', 'I', 'O', 'N'];
 
   final tts = FlutterTts();
+  final effects = AudioPlayer();
+  double voicePitch = 1.08;
   final confetti = ConfettiController(duration: const Duration(seconds: 3));
   final placed = List<String?>.filled(5, null);
   late final AnimationController floatAnimation;
@@ -50,7 +54,8 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
     try {
       await tts.setLanguage('ro-RO');
       await tts.setSpeechRate(0.42);
-      await tts.setPitch(1.05);
+      await tts.setPitch(voicePitch);
+      await tts.awaitSpeakCompletion(false);
     } catch (_) {}
   }
 
@@ -58,6 +63,50 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
     try {
       await tts.stop();
       await tts.speak(words);
+    } catch (_) {}
+  }
+
+
+  Future<void> _playSound(int kind) async {
+    try {
+      const rate = 22050;
+      final samples = kind == 0 ? 180 : kind == 1 ? 260 : kind == 2 ? 520 : 900;
+      final data = ByteData(44 + samples * 2);
+      data.setUint8(0, 0x52); data.setUint8(1, 0x49); data.setUint8(2, 0x46); data.setUint8(3, 0x46);
+      data.setUint32(4, 36 + samples * 2, Endian.little);
+      data.setUint8(8, 0x57); data.setUint8(9, 0x41); data.setUint8(10, 0x56); data.setUint8(11, 0x45);
+      data.setUint8(12, 0x66); data.setUint8(13, 0x6d); data.setUint8(14, 0x74); data.setUint8(15, 0x20);
+      data.setUint32(16, 16, Endian.little); data.setUint16(20, 1, Endian.little);
+      data.setUint16(22, 1, Endian.little); data.setUint32(24, rate, Endian.little);
+      data.setUint32(28, rate * 2, Endian.little); data.setUint16(32, 2, Endian.little);
+      data.setUint16(34, 16, Endian.little); data.setUint8(36, 0x64); data.setUint8(37, 0x61);
+      data.setUint8(38, 0x74); data.setUint8(39, 0x61); data.setUint32(40, samples * 2, Endian.little);
+      for (var i = 0; i < samples; i++) {
+        final t = i / rate;
+        final progress = i / samples;
+        final frequency = switch (kind) {
+          0 => 520 + 360 * progress,
+          1 => 680 + 520 * math.sin(progress * math.pi),
+          2 => 250 - 100 * progress + 110 * math.sin(progress * math.pi * 3),
+          _ => 150 + 95 * math.sin(progress * math.pi * 7),
+        };
+        final attack = math.min(1.0, progress * 12);
+        final decay = math.pow(1 - progress, kind == 3 ? 0.65 : 1.8).toDouble();
+        final wave = math.sin(2 * math.pi * frequency * t) * attack * decay * 0.34;
+        data.setInt16(44 + i * 2, (wave * 32767).round(), Endian.little);
+      }
+      await effects.stop();
+      await effects.play(BytesSource(data.buffer.asUint8List()));
+    } catch (_) {}
+  }
+
+  Future<void> _toggleVoiceStyle() async {
+    voicePitch = voicePitch < 1.13 ? 1.20 : 1.08;
+    try {
+      await tts.setPitch(voicePitch);
+      await say(voicePitch > 1.13
+          ? 'Bună! Hai să ne jucăm împreună!'
+          : 'Bună! Eu sunt Robo și mă bucur să te cunosc!');
     } catch (_) {}
   }
 
@@ -71,6 +120,7 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
       }
     });
     planeAnimation.reset();
+    _playSound(0);
     say('Să construim cuvântul avion! Potrivește fiecare literă cu umbra ei.');
   }
 
@@ -78,6 +128,7 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
     if (complete || placed[target] != null) return;
     if (piece != target) {
       setState(() => mistakes++);
+      _playSound(2);
       say(mistakes.isEven ? 'Privește cu atenție! Ce literă urmează?' : 'Mai încearcă! Tu poți!');
       return;
     }
@@ -85,8 +136,10 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
       placed[target] = letters[piece];
       complete = placed.every((letter) => letter != null);
     });
+    _playSound(1);
     if (complete) {
       confetti.play();
+      _playSound(3);
       planeAnimation.forward();
       say('Uraaa! Ai scris AVION! Privește avionul cum zboară!');
     } else {
@@ -97,6 +150,7 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
   @override
   void dispose() {
     tts.stop();
+    effects.dispose();
     floatAnimation.dispose();
     planeAnimation.dispose();
     confetti.dispose();
@@ -163,9 +217,14 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
             ),
             const Spacer(),
             IconButton.filledTonal(
-              tooltip: 'Ascultă',
+              tooltip: 'Ascultă vocea lui Robo',
               onPressed: () => say('Salut! Eu sunt Robo. Hai să ne jucăm cu litera A!'),
               icon: const Icon(Icons.volume_up_rounded),
+            ),
+            IconButton.filledTonal(
+              tooltip: 'Schimbă stilul vocii',
+              onPressed: _toggleVoiceStyle,
+              icon: const Icon(Icons.record_voice_over_rounded),
             ),
           ],
         ),
@@ -305,9 +364,10 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
                 child: Draggable<int>(
                   data: i,
                   maxSimultaneousDrags: 1,
+                  onDragStarted: () => _playSound(0),
                   feedback: Material(color: Colors.transparent, child: Transform.scale(scale: 1.13, child: _LetterFriend(letter: letters[i], index: i))),
                   childWhenDragging: Opacity(opacity: 0.18, child: _LetterFriend(letter: letters[i], index: i)),
-                  child: _LetterFriend(letter: letters[i], index: i),
+                  child: Transform.rotate(angle: math.sin(floatAnimation.value * math.pi * 2 + i) * 0.035, child: _LetterFriend(letter: letters[i], index: i)),
                 ),
               ),
           if (complete)
@@ -389,11 +449,17 @@ class _LetterFriend extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: palettes[index % palettes.length]),
           borderRadius: BorderRadius.circular(25),
-          border: Border.all(color: Colors.white, width: 3),
-          boxShadow: const [BoxShadow(color: Color(0x33315B78), blurRadius: 12, offset: Offset(0, 6))],
+          border: Border.all(color: Colors.white.withValues(alpha: 0.96), width: 3),
+          boxShadow: const [
+            BoxShadow(color: Color(0x55315B78), blurRadius: 14, offset: Offset(0, 8)),
+            BoxShadow(color: Color(0x55FFFFFF), blurRadius: 3, offset: Offset(-2, -3)),
+          ],
         ),
         child: Stack(alignment: Alignment.center, children: [
+          Positioned(top: 5, left: 9, right: 9, child: Container(height: 10, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(20)))),
           Positioned(top: 8, child: Row(children: [_eye(), const SizedBox(width: 8), _eye()])),
+          Positioned(left: 9, top: 42, child: Container(width: 10, height: 6, decoration: BoxDecoration(color: const Color(0xFFFFB2A7).withValues(alpha: 0.8), borderRadius: BorderRadius.circular(9)))),
+          Positioned(right: 9, top: 42, child: Container(width: 10, height: 6, decoration: BoxDecoration(color: const Color(0xFFFFB2A7).withValues(alpha: 0.8), borderRadius: BorderRadius.circular(9)))),
           Padding(
             padding: const EdgeInsets.only(top: 13),
             child: Text(letter, style: const TextStyle(color: Colors.white, fontSize: 43, height: 1, fontWeight: FontWeight.w900, shadows: [Shadow(color: Color(0x44315B78), blurRadius: 3, offset: Offset(1, 2))])),
