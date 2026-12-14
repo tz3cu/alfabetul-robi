@@ -25,10 +25,14 @@ jobs:
         run: |
           rm -rf android
           flutter create --platforms=android --project-name alfabetul_robo .
+      - name: Install Blender for production 3D asset generation
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
       - name: Generate bundled 3D assets
         run: |
-          python -m pip install --disable-pip-version-check trimesh numpy
-          python tool/generate_3d_assets.py
+          blender --background --python tool/generate_blender_assets.py
       - name: Enforce Android embedding v2 and viewer permissions
         run: |
           python - <<'PY'
