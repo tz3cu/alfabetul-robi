@@ -83,3 +83,45 @@ box("Propeller blade",(.08,.72,.10),(1.45,0,0),GOLD)
 box("Propeller cross blade",(.08,.10,.72),(1.45,0,0),GOLD)
 save_scene(plane,"airplane.gltf")
 print("Generated Robo and airplane 3D assets.")
+
+
+# Chunky rounded 3D letter toys: each letter is its own lightweight GLB-compatible glTF scene.
+LETTER_COLORS = {
+    "a": mat("Coral enamel", [1,.32,.25,1], .08,.23),
+    "v": mat("Honey yellow enamel", [1,.67,.12,1], .08,.23),
+    "i": mat("Turquoise enamel", [.08,.73,.68,1], .08,.23),
+    "o": mat("Ocean blue enamel", [.20,.48,.96,1], .08,.23),
+    "n": mat("Lavender enamel", [.62,.40,.91,1], .08,.23),
+}
+def letter_bar(target, name, start, end, radius, material):
+    start,end=np.asarray(start,float),np.asarray(end,float)
+    direction=end-start
+    length=float(np.linalg.norm(direction))
+    mesh=trimesh.creation.cylinder(radius=radius,height=length,sections=32)
+    mesh.apply_transform(trimesh.geometry.align_vectors([0,0,1],direction))
+    mesh.apply_translation((start+end)/2)
+    mesh.visual=trimesh.visual.TextureVisuals(material=material)
+    target.add_geometry(mesh,node_name=name,geom_name=name)
+    for idx,point in enumerate((start,end)):
+        sphere(target,name+" rounded cap "+str(idx),point,(radius,radius,radius),material,2)
+
+LETTER_SEGMENTS = {
+    "a": [((-.48,-.55,0),(0,.60,0)),((0,.60,0),(.48,-.55,0)),((-.27,-.05,.02),(.27,-.05,.02))],
+    "v": [((-.48,.55,0),(0,-.55,0)),((0,-.55,0),(.48,.55,0))],
+    "i": [((-.30,.55,0),(.30,.55,0)),((0,.55,0),(0,-.55,0)),((-.30,-.55,0),(.30,-.55,0))],
+    "o": [((-.32,.55,0),(.32,.55,0)),((.32,.55,0),(.32,-.55,0)),((.32,-.55,0),(-.32,-.55,0)),((-.32,-.55,0),(-.32,.55,0))],
+    "n": [((-.40,-.55,0),(-.40,.55,0)),((-.40,.55,0),(.40,-.55,0)),((.40,-.55,0),(.40,.55,0))],
+}
+for letter, segments in LETTER_SEGMENTS.items():
+    letter_scene=trimesh.Scene()
+    for idx,(start,end) in enumerate(segments):
+        letter_bar(letter_scene,letter.upper()+" stroke "+str(idx),start,end,.14,LETTER_COLORS[letter])
+    # Small glossy highlights and a cheerful face on the front plane.
+    face_y=-.18 if letter in ("a","v","n") else -.12
+    for eye_x in (-.12,.12):
+        sphere(letter_scene,"Eye white",(eye_x,face_y,.16),(.065,.075,.035),WHITE,2)
+        sphere(letter_scene,"Blue pupil",(eye_x,face_y,.19),(.032,.042,.02),BLUE,2)
+    sphere(letter_scene,"Happy cheek left",(-.27,face_y-.13,.12),(.055,.035,.025),PINK,2)
+    sphere(letter_scene,"Happy cheek right",(.27,face_y-.13,.12),(.055,.035,.025),PINK,2)
+    save_scene(letter_scene,"letter_"+letter+".gltf")
+print("Generated five rounded 3D letter toys.")
