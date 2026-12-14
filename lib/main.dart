@@ -70,7 +70,7 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
   Future<void> _playSound(int kind) async {
     try {
       const rate = 22050;
-      final samples = kind == 0 ? 180 : kind == 1 ? 260 : kind == 2 ? 520 : 900;
+      final samples = kind == 0 ? 2400 : kind == 1 ? 4200 : kind == 2 ? 5200 : 16000;
       final data = ByteData(44 + samples * 2);
       data.setUint8(0, 0x52); data.setUint8(1, 0x49); data.setUint8(2, 0x46); data.setUint8(3, 0x46);
       data.setUint32(4, 36 + samples * 2, Endian.little);
