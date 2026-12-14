@@ -265,7 +265,14 @@ class _AvionLessonState extends State<AvionLesson> with TickerProviderStateMixin
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _Robo3D(size: 126),
+            AnimatedBuilder(
+              animation: floatAnimation,
+              builder: (context, child) => Transform.translate(
+                offset: Offset(0, math.sin(floatAnimation.value * math.pi * 2) * 7),
+                child: child,
+              ),
+              child: const _Robo3D(size: 126),
+            ),
             const SizedBox(height: 12),
             const Text('Bună! Eu sunt Robo!', textAlign: TextAlign.center, style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
             const SizedBox(height: 7),
