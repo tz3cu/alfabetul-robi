@@ -105,8 +105,13 @@ def make_robo():
     bpy.ops.object.mode_set(mode="OBJECT"); rig.select_set(False)
 
     def attach(o, bname):
-        o.parent=rig; o.parent_type="BONE"; o.parent_bone=bname
-        o.matrix_parent_inverse=rig.matrix_world.inverted()
+        # Preserve the authored world-space placement while binding each rigid
+        # part to its own bone. This avoids shifting parts by the bone offset.
+        world_matrix = o.matrix_world.copy()
+        o.parent = rig
+        o.parent_type = "BONE"
+        o.parent_bone = bname
+        o.matrix_world = world_matrix
         return o
 
     # Main shell, layered chest and helmet.
