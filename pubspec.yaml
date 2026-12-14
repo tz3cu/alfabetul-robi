@@ -12,7 +12,7 @@ dependencies:
   flutter_tts: ^4.2.2
   audioplayers: ^6.5.1
   confetti: ^0.8.0
-  flutter_3d_controller: ^2.4.0
+  glbview: ^0.3.3
 
 dev_dependencies:
   flutter_test:
@@ -22,10 +22,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/robo.gltf
-    - assets/airplane.gltf
-    - assets/letter_a.gltf
-    - assets/letter_v.gltf
-    - assets/letter_i.gltf
-    - assets/letter_o.gltf
-    - assets/letter_n.gltf
+    - assets/robo.glb
+    - assets/airplane.glb
+    - assets/letter_a.glb
+    - assets/letter_v.glb
+    - assets/letter_i.glb
+    - assets/letter_o.glb
+    - assets/letter_n.glb
