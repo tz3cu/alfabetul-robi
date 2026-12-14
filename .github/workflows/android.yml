@@ -43,9 +43,9 @@ jobs:
               raise SystemExit('AndroidManifest.xml has no <application> element')
           app.set('{' + android + '}name', '${applicationName}')
           root.set('{' + android + '}usesCleartextTraffic', 'true')
-          for item in list(root.findall('meta-data')):
+          for item in list(app.findall('meta-data')):
               if item.get('{' + android + '}name') == 'flutterEmbedding':
-                  root.remove(item)
+                  app.remove(item)
           meta = ET.SubElement(app, 'meta-data')
           meta.set('{' + android + '}name', 'flutterEmbedding')
           meta.set('{' + android + '}value', '2')
@@ -73,6 +73,29 @@ jobs:
           PY
       - name: Get dependencies
         run: flutter pub get
+      - name: Patch legacy ProGuard filename in Android WebView plugin
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import os
+          cache = Path(os.environ.get('PUB_CACHE', Path.home() / '.pub-cache'))
+          candidates = list(cache.glob('hosted/pub.dev/flutter_inappwebview_android-*/android/build.gradle'))
+          if not candidates:
+              raise SystemExit('flutter_inappwebview_android Gradle file not found')
+          for path in candidates:
+              source = path.read_text(encoding='utf-8')
+              if "getDefaultProguardFile('proguard-android.txt')" in source:
+                  source = source.replace(
+                      "getDefaultProguardFile('proguard-android.txt')",
+                      "getDefaultProguardFile('proguard-android-optimize.txt')"
+                  )
+                  path.write_text(source, encoding='utf-8')
+                  print(f'Patched legacy ProGuard filename in {path}')
+              elif 'proguard-android-optimize.txt' in source:
+                  print(f'Already compatible: {path}')
+              else:
+                  raise SystemExit(f'Expected ProGuard setting not found in {path}')
+          PY
       - name: Build release APK (retry transient Maven errors)
         shell: bash
         run: |
