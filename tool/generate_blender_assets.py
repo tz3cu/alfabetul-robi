@@ -225,8 +225,61 @@ def make_letters():
         uv("Letter cheek | left",(-.27,-.23,.23),(.045,.03,.02),PINK,20,12)
         uv("Letter cheek | right",(.27,-.23,.23),(.045,.03,.02),PINK,20,12)
         export(os.path.join(OUT,"letter_"+letter+".glb"),False)
+        render_png(os.path.join(OUT,"letter_"+letter+".png"), (0, 0, 0), (2.8, -5.0, 2.0), 2.0)
+
+
+def render_png(path, target, camera_location, ortho_scale):
+    # Render the Blender-authored mesh as a transparent, studio-lit 3D image.
+    # This avoids embedding a WebView in the Android app while retaining real
+    # Blender geometry, materials, bevels, reflections and soft studio shading.
+    scene = bpy.context.scene
+    scene.render.engine = "BLENDER_EEVEE"
+    scene.eevee.use_gtao = True
+    scene.eevee.gtao_distance = 3
+    scene.eevee.gtao_factor = 1.35
+    scene.render.resolution_x = 768
+    scene.render.resolution_y = 768
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.film_transparent = True
+    scene.render.filepath = path
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "Medium High Contrast"
+    scene.view_settings.exposure = 0
+    scene.view_settings.gamma = 1
+    world = bpy.data.worlds.new("Soft studio world") if not bpy.data.worlds else bpy.data.worlds[0]
+    scene.world = world
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.32, 0.42, 0.55, 1)
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.35
+
+    bpy.ops.object.camera_add(location=camera_location)
+    camera = bpy.context.object
+    camera.name = "Render camera"
+    camera.data.type = "ORTHO"
+    camera.data.ortho_scale = ortho_scale
+    camera.rotation_euler = (Vector(target) - camera.location).to_track_quat("-Z", "Y").to_euler()
+    scene.camera = camera
+
+    def area_light(name, location, energy, size, color):
+        bpy.ops.object.light_add(type="AREA", location=location)
+        light = bpy.context.object
+        light.name = name
+        light.data.energy = energy
+        light.data.shape = "DISK"
+        light.data.size = size
+        light.data.color = color
+        light.rotation_euler = (Vector(target) - light.location).to_track_quat("-Z", "Y").to_euler()
+    area_light("Key | large softbox", (4, 5, 6), 850, 5, (0.78, 0.90, 1.0))
+    area_light("Fill | warm softbox", (-4, 2, 4), 550, 4, (1.0, 0.72, 0.48))
+    area_light("Rim | cool softbox", (0, 5, -4), 700, 3, (0.35, 0.75, 1.0))
+    bpy.ops.render.render(write_still=True)
+
 
 make_robo()
+render_png(os.path.join(OUT, "robo.png"), (0, 1.05, 0), (3.9, 2.8, 7.5), 3.55)
 make_plane()
+render_png(os.path.join(OUT, "airplane.png"), (0, 0, 0), (3.8, 2.8, 6.8), 3.7)
 make_letters()
 print("Generated Blender-authored Robo rig, waving animation, detailed airplane, and five extruded letter characters.")
