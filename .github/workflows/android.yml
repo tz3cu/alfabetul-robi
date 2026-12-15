@@ -28,7 +28,7 @@ jobs:
       - name: Install Blender for production 3D asset generation
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender python3-numpy
+          sudo apt-get install -y blender python3-numpy libegl1 libgl1 libgles2
           blender --version
           blender --background --python-expr "import sys, numpy; print('Blender Python:', sys.version); print('NumPy:', numpy.__version__)"
       - name: Generate bundled 3D assets
