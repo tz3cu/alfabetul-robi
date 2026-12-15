@@ -501,7 +501,10 @@ class _RoboSpriteSheetState extends State<RoboSpriteSheet>
   Future<void> _loadSprite() async {
     try {
       final data = await rootBundle.load('assets/robo_wave.png');
-      final decoded = await ui.decodeImageFromList(data.buffer.asUint8List());
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      final frame = await codec.getNextFrame();
+      final decoded = frame.image;
+      codec.dispose();
       if (!mounted) {
         decoded.dispose();
         return;
