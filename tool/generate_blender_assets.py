@@ -82,6 +82,55 @@ def export(path, animations=True):
                               export_nla_strips=False, export_skins=True,
                               export_materials="EXPORT", export_cameras=False, export_lights=False)
 
+
+def render_robo_sprite_frames():
+    # Render the armature animation as a compact transparent sprite sequence.
+    # Flutter displays these rendered 3D frames natively; no WebView or remote page.
+    scene = bpy.context.scene
+    engine_ids = {item.identifier for item in scene.render.bl_rna.properties["engine"].enum_items}
+    scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engine_ids else "BLENDER_EEVEE"
+    scene.render.resolution_x = 384
+    scene.render.resolution_y = 384
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.film_transparent = True
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "Medium High Contrast"
+    scene.view_settings.exposure = 0
+    scene.view_settings.gamma = 1
+    world = bpy.data.worlds[0]
+    scene.world = world
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.32, 0.42, 0.55, 1)
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.35
+    target = (0, 1.05, 0)
+    bpy.ops.object.camera_add(location=(3.9, 2.8, 7.5))
+    camera = bpy.context.object
+    camera.name = "Robo sprite camera"
+    camera.data.type = "ORTHO"
+    camera.data.ortho_scale = 3.55
+    camera.rotation_euler = (Vector(target) - camera.location).to_track_quat("-Z", "Y").to_euler()
+    scene.camera = camera
+    def light(name, location, energy, size, color):
+        bpy.ops.object.light_add(type="AREA", location=location)
+        obj = bpy.context.object
+        obj.name = name
+        obj.data.energy = energy
+        obj.data.shape = "DISK"
+        obj.data.size = size
+        obj.data.color = color
+        obj.rotation_euler = (Vector(target) - obj.location).to_track_quat("-Z", "Y").to_euler()
+    light("Sprite key softbox", (4, 5, 6), 850, 5, (0.78, 0.90, 1.0))
+    light("Sprite warm fill", (-4, 2, 4), 550, 4, (1.0, 0.72, 0.48))
+    light("Sprite rim", (0, 5, -4), 700, 3, (0.35, 0.75, 1.0))
+    frame_dir = os.path.join(OUT, "robo_frames")
+    os.makedirs(frame_dir, exist_ok=True)
+    for index, frame in enumerate(range(1, 48, 4)):
+        scene.frame_set(frame)
+        scene.render.filepath = os.path.join(frame_dir, f"frame_{index:02d}.png")
+        bpy.ops.render.render(write_still=True)
+
 def make_robo():
     reset()
     # Create an armature with independently animated head and waving arm.
@@ -279,6 +328,7 @@ def render_png(path, target, camera_location, ortho_scale):
 
 make_robo()
 render_png(os.path.join(OUT, "robo.png"), (0, 1.05, 0), (3.9, 2.8, 7.5), 3.55)
+render_robo_sprite_frames()
 make_plane()
 render_png(os.path.join(OUT, "airplane.png"), (0, 0, 0), (3.8, 2.8, 6.8), 3.7)
 make_letters()
