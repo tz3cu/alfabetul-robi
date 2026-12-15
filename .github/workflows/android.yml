@@ -28,11 +28,19 @@ jobs:
       - name: Install Blender for production 3D asset generation
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
           blender --version
+          blender --background --python-expr "import sys, numpy; print('Blender Python:', sys.version); print('NumPy:', numpy.__version__)"
       - name: Generate bundled 3D assets
         run: |
           blender --background --python tool/generate_blender_assets.py
+          test -s assets/robo.glb
+          test -s assets/airplane.glb
+          test -s assets/letter_a.glb
+          test -s assets/letter_v.glb
+          test -s assets/letter_i.glb
+          test -s assets/letter_o.glb
+          test -s assets/letter_n.glb
       - name: Enforce Android embedding v2 and viewer permissions
         run: |
           python - <<'PY'
