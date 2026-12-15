@@ -41,6 +41,13 @@ jobs:
           test -s assets/letter_i.glb
           test -s assets/letter_o.glb
           test -s assets/letter_n.glb
+          test -s assets/robo.png
+          test -s assets/airplane.png
+          test -s assets/letter_a.png
+          test -s assets/letter_v.png
+          test -s assets/letter_i.png
+          test -s assets/letter_o.png
+          test -s assets/letter_n.png
       - name: Enforce Android embedding v2 and viewer permissions
         run: |
           python - <<'PY'
