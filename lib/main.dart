@@ -524,7 +524,7 @@ class _RoboSpriteSheetState extends State<RoboSpriteSheet>
 
   @override
   Widget build(BuildContext context) {
-    final side = widget.size * 1.55;
+    final side = widget.size;
     return SizedBox(
       width: side,
       height: side,
@@ -632,42 +632,8 @@ class _RoboBuddy extends StatelessWidget {
   final bool compact;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        width: size * 1.18,
-        height: size * 1.12,
-        child: Stack(alignment: Alignment.center, children: [
-          Positioned(
-            bottom: 0,
-            child: Container(
-              width: size * 0.84,
-              height: size * 0.84,
-              decoration: BoxDecoration(color: const Color(0xFF19B9B2), borderRadius: BorderRadius.circular(size * 0.30), border: Border.all(color: Colors.white, width: compact ? 2 : 4), boxShadow: const [BoxShadow(color: Color(0x33315B78), blurRadius: 12, offset: Offset(0, 5))]),
-            ),
-          ),
-          Positioned(
-            top: size * 0.04,
-            child: Container(
-              width: size * 0.88,
-              height: size * 0.70,
-              decoration: BoxDecoration(color: const Color(0xFFF7FCFF), borderRadius: BorderRadius.circular(size * 0.34), border: Border.all(color: const Color(0xFFB9E9E8), width: compact ? 2 : 3)),
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [_roboEye(size * (compact ? 0.08 : 0.12)), SizedBox(width: size * 0.13), _roboEye(size * (compact ? 0.08 : 0.12))]),
-                SizedBox(height: size * 0.045),
-                Container(width: size * 0.23, height: size * 0.07, decoration: BoxDecoration(color: const Color(0xFFFF8B79), borderRadius: BorderRadius.circular(20))),
-              ]),
-            ),
-          ),
-          Positioned(right: 0, top: size * 0.25, child: Transform.rotate(angle: -0.55, child: Container(width: size * 0.22, height: size * 0.12, decoration: BoxDecoration(color: const Color(0xFFF7FCFF), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFB9E9E8), width: 2))))),
-          Positioned(top: 0, child: Container(width: size * 0.16, height: size * 0.11, decoration: BoxDecoration(color: const Color(0xFFFFB64D), borderRadius: BorderRadius.circular(12)))),
-          Positioned(bottom: size * 0.10, child: Icon(Icons.favorite_rounded, color: const Color(0xFFFFA45B), size: size * 0.17)),
-        ]),
-      );
+  Widget build(BuildContext context) => RoboSpriteSheet(size: size);
 
-  Widget _roboEye(double eyeSize) => Container(
-        width: eyeSize,
-        height: eyeSize * 1.25,
-        decoration: BoxDecoration(color: const Color(0xFF277EBB), borderRadius: BorderRadius.circular(eyeSize), boxShadow: const [BoxShadow(color: Color(0x553A9BE0), blurRadius: 5)]),
-      );
 }
 
 class _MiniAirplane extends StatelessWidget {
