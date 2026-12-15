@@ -233,10 +233,12 @@ def render_png(path, target, camera_location, ortho_scale):
     # This avoids embedding a WebView in the Android app while retaining real
     # Blender geometry, materials, bevels, reflections and soft studio shading.
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE"
-    scene.eevee.use_gtao = True
-    scene.eevee.gtao_distance = 3
-    scene.eevee.gtao_factor = 1.35
+    engine_ids = {item.identifier for item in scene.render.bl_rna.properties["engine"].enum_items}
+    scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engine_ids else "BLENDER_EEVEE"
+    if hasattr(scene, "eevee"):
+        scene.eevee.use_gtao = True
+        scene.eevee.gtao_distance = 3
+        scene.eevee.gtao_factor = 1.35
     scene.render.resolution_x = 768
     scene.render.resolution_y = 768
     scene.render.resolution_percentage = 100
