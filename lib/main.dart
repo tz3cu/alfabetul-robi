@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' as ui;
+import 'package:flutter/services.dart';
 
 import 'package:confetti/confetti.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -469,16 +471,105 @@ class _Robo3D extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        width: size * 1.55,
-        height: size * 1.55,
-        child: Image.asset(
-          'assets/robo.png',
-          fit: BoxFit.contain,
-          filterQuality: FilterQuality.high,
-          errorBuilder: (_, __, ___) => const _RoboBuddy(size: 126),
-        ),
-      );
+  Widget build(BuildContext context) => RoboSpriteSheet(size: size);
+}
+
+class RoboSpriteSheet extends StatefulWidget {
+  const RoboSpriteSheet({super.key, required this.size});
+  final double size;
+
+  @override
+  State<RoboSpriteSheet> createState() => _RoboSpriteSheetState();
+}
+
+class _RoboSpriteSheetState extends State<RoboSpriteSheet>
+    with SingleTickerProviderStateMixin {
+  static const int frameCount = 12;
+  ui.Image? sprite;
+  late final AnimationController animation;
+
+  @override
+  void initState() {
+    super.initState();
+    animation = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1080),
+    )..repeat();
+    _loadSprite();
+  }
+
+  Future<void> _loadSprite() async {
+    try {
+      final data = await rootBundle.load('assets/robo_wave.png');
+      final decoded = await ui.decodeImageFromList(data.buffer.asUint8List());
+      if (!mounted) {
+        decoded.dispose();
+        return;
+      }
+      setState(() => sprite = decoded);
+    } catch (_) {
+      // The bundled still render remains a safe fallback if the sprite is absent.
+    }
+  }
+
+  @override
+  void dispose() {
+    animation.dispose();
+    sprite?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final side = widget.size * 1.55;
+    return SizedBox(
+      width: side,
+      height: side,
+      child: sprite == null
+          ? Image.asset('assets/robo.png', fit: BoxFit.contain)
+          : AnimatedBuilder(
+              animation: animation,
+              builder: (context, _) {
+                final frame = (animation.value * frameCount)
+                    .floor()
+                    .clamp(0, frameCount - 1);
+                return CustomPaint(
+                  painter: _RoboSpritePainter(sprite!, frame),
+                  size: Size(side, side),
+                );
+              },
+            ),
+    );
+  }
+}
+
+class _RoboSpritePainter extends CustomPainter {
+  const _RoboSpritePainter(this.image, this.frame);
+  final ui.Image image;
+  final int frame;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const columns = 4;
+    const rows = 3;
+    final cellWidth = image.width / columns;
+    final cellHeight = image.height / rows;
+    final source = Rect.fromLTWH(
+      (frame % columns) * cellWidth,
+      (frame ~/ columns) * cellHeight,
+      cellWidth,
+      cellHeight,
+    );
+    final destination = Offset.zero & size;
+    final paint = Paint()
+      ..filterQuality = FilterQuality.high
+      ..isAntiAlias = true;
+    canvas.drawImageRect(image, source, destination, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _RoboSpritePainter oldDelegate) =>
+      oldDelegate.image != image || oldDelegate.frame != frame;
 }
 
 class _Airplane3D extends StatelessWidget {
