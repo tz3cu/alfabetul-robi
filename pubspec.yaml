@@ -12,7 +12,6 @@ dependencies:
   flutter_tts: ^4.2.2
   audioplayers: ^6.5.1
   confetti: ^0.8.0
-  model_viewer_plus: ^1.10.0
 
 dev_dependencies:
   flutter_test:
@@ -22,10 +21,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/robo.glb
-    - assets/airplane.glb
-    - assets/letter_a.glb
-    - assets/letter_v.glb
-    - assets/letter_i.glb
-    - assets/letter_o.glb
-    - assets/letter_n.glb
+    - assets/robo.png
+    - assets/airplane.png
+    - assets/letter_a.png
+    - assets/letter_v.png
+    - assets/letter_i.png
+    - assets/letter_o.png
+    - assets/letter_n.png
