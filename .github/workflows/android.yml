@@ -28,12 +28,13 @@ jobs:
       - name: Install Blender for production 3D asset generation
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender python3-numpy libegl1 libgl1 libgles2
+          sudo apt-get install -y blender python3-numpy python3-pil libegl1 libgl1 libgles2
           blender --version
           blender --background --python-expr "import sys, numpy; print('Blender Python:', sys.version); print('NumPy:', numpy.__version__)"
       - name: Generate bundled 3D assets
         run: |
           blender --background --python tool/generate_blender_assets.py
+          python3 tool/compose_robo_sprite.py
           test -s assets/robo.glb
           test -s assets/airplane.glb
           test -s assets/letter_a.glb
@@ -42,6 +43,7 @@ jobs:
           test -s assets/letter_o.glb
           test -s assets/letter_n.glb
           test -s assets/robo.png
+          test -s assets/robo_wave.png
           test -s assets/airplane.png
           test -s assets/letter_a.png
           test -s assets/letter_v.png
@@ -90,7 +92,7 @@ jobs:
           print('Verified Android embedding v2 manifest:')
           print(open(path, encoding='utf-8').read())
           PY
-      - name: Set Android minimum SDK for embedded 3D viewer
+      - name: Set Android minimum SDK for supported Flutter rendering
         run: |
           python - <<'PY'
           from pathlib import Path
