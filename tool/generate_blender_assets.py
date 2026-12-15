@@ -235,10 +235,8 @@ def render_png(path, target, camera_location, ortho_scale):
     scene = bpy.context.scene
     engine_ids = {item.identifier for item in scene.render.bl_rna.properties["engine"].enum_items}
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engine_ids else "BLENDER_EEVEE"
-    if hasattr(scene, "eevee"):
-        scene.eevee.use_gtao = True
-        scene.eevee.gtao_distance = 3
-        scene.eevee.gtao_factor = 1.35
+    # Blender 5 removed the legacy Eevee GTAO settings; soft area lights
+    # provide the ambient shading consistently across supported versions.
     scene.render.resolution_x = 768
     scene.render.resolution_y = 768
     scene.render.resolution_percentage = 100
