@@ -109,7 +109,7 @@ def render_robo_sprite_frames():
     camera = bpy.context.object
     camera.name = "Robo sprite camera"
     camera.data.type = "ORTHO"
-    camera.data.ortho_scale = 3.55
+    camera.data.ortho_scale = 4.35
     camera.rotation_euler = (Vector(target) - camera.location).to_track_quat("-Z", "Y").to_euler()
     scene.camera = camera
     def light(name, location, energy, size, color):
@@ -156,13 +156,8 @@ def make_robo():
     def attach(o, bname):
         # Preserve placement and bind every piece of a capsule (shaft + caps)
         # to the same bone so no joints are left floating during animation.
-        objects = o if isinstance(o, list) else [o]
-        for part in objects:
-            world_matrix = part.matrix_world.copy()
-            part.parent = rig
-            part.parent_type = "BONE"
-            part.parent_bone = bname
-            part.matrix_world = world_matrix
+        # Keep meshes in world space; the old direct bone-parenting
+        # collapsed the robot into a distorted cluster in headless renders.
         return o
 
     # Main shell, layered chest and helmet.
@@ -212,20 +207,36 @@ def make_robo():
         attach(uv("Boot "+side,(sgn*.32,-.30,.10),(.25,.16,.30),TEAL),"Leg."+side)
         attach(uv("Boot sole "+side,(sgn*.32,-.40,.11),(.24,.05,.27),ORANGE),"Leg."+side)
 
-    # A gentle waving cycle: real armature animation exported in the GLB.
-    bpy.context.view_layer.objects.active=rig
-    rig.select_set(True); bpy.ops.object.mode_set(mode="POSE")
-    hand=rig.pose.bones["Arm.R"]; hand.rotation_mode="XYZ"
-    for frame,angle in ((1,-.12),(12,.42),(24,-.12),(36,.42),(48,-.12)):
-        hand.rotation_euler[1]=angle
-        hand.keyframe_insert(data_path="rotation_euler",frame=frame,group="Friendly wave")
-    head=rig.pose.bones["Head"]; head.rotation_mode="XYZ"
-    for frame,angle in ((1,0),(12,.035),(24,0),(36,-.035),(48,0)):
-        head.rotation_euler[2]=angle
-        head.keyframe_insert(data_path="rotation_euler",frame=frame,group="Curious head tilt")
-    bpy.ops.object.mode_set(mode="OBJECT")
-    if rig.animation_data and rig.animation_data.action:
-        rig.animation_data.action.name="Robo_Friendly_Wave"
+    # Preserve world transforms and animate the right arm around its shoulder.
+    bpy.ops.object.empty_add(type="PLAIN_AXES", location=(0, 1.05, 0))
+    character = bpy.context.object
+    character.name = "Robo | character motion"
+    bpy.ops.object.empty_add(type="PLAIN_AXES", location=(.59, .78, 0))
+    wave_pivot = bpy.context.object
+    wave_pivot.name = "Robo | waving arm pivot"
+
+    def parent_preserving_world(obj, parent):
+        world = obj.matrix_world.copy()
+        obj.parent = parent
+        obj.matrix_parent_inverse = parent.matrix_world.inverted()
+        obj.matrix_world = world
+
+    for obj in list(bpy.context.scene.objects):
+        if obj in (rig, character, wave_pivot) or obj.type not in {"MESH", "CURVE"}:
+            continue
+        if obj.name.startswith(("Arm R", "Hand R")):
+            parent_preserving_world(obj, wave_pivot)
+        else:
+            parent_preserving_world(obj, character)
+
+    for frame, angle in ((1, -.10), (12, .48), (24, -.10), (36, .48), (48, -.10)):
+        wave_pivot.rotation_euler[2] = angle
+        wave_pivot.keyframe_insert(data_path="rotation_euler", frame=frame, group="Friendly wave")
+    for frame, bob in ((1, 0), (12, .045), (24, 0), (36, .045), (48, 0)):
+        character.location.z = bob
+        character.keyframe_insert(data_path="location", frame=frame, group="Gentle floating")
+    if character.animation_data and character.animation_data.action:
+        character.animation_data.action.name = "Robo_Friendly_Wave"
     bpy.context.scene.frame_start=1; bpy.context.scene.frame_end=48
     export(os.path.join(OUT,"robo.glb"),True)
 
