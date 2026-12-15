@@ -5,7 +5,6 @@ import 'package:confetti/confetti.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:model_viewer_plus/model_viewer_plus.dart';
 
 void main() => runApp(const AlfabetulPrietenosApp());
 
@@ -471,23 +470,13 @@ class _Robo3D extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: size * 1.35,
-        height: size * 1.35,
-        child: ModelViewer(
-          src: 'assets/robo.glb',
-          alt: 'Robo, prietenul robot al copiilor',
-          backgroundColor: Colors.transparent,
-          autoPlay: true,
-          animationName: 'Robo_Friendly_Wave',
-          cameraControls: false,
-          disableZoom: true,
-          autoRotate: true,
-          autoRotateDelay: 900,
-          rotationPerSecond: '12deg',
-          shadowIntensity: 0.35,
-          shadowSoftness: 0.8,
-          exposure: 1.15,
-          cameraOrbit: '0deg 75deg 2.6m',
+        width: size * 1.55,
+        height: size * 1.55,
+        child: Image.asset(
+          'assets/robo.png',
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
+          errorBuilder: (_, __, ___) => const _RoboBuddy(size: 126),
         ),
       );
 }
@@ -498,20 +487,13 @@ class _Airplane3D extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: size * 1.5,
-        height: size,
-        child: ModelViewer(
-          src: 'assets/airplane.glb',
-          alt: 'Avion albastru de jucărie',
-          backgroundColor: Colors.transparent,
-          autoPlay: true,
-          cameraControls: false,
-          disableZoom: true,
-          autoRotate: false,
-          shadowIntensity: 0.25,
-          shadowSoftness: 0.7,
-          exposure: 1.2,
-          cameraOrbit: '0deg 75deg 2.3m',
+        width: size * 1.7,
+        height: size * 1.2,
+        child: Image.asset(
+          'assets/airplane.png',
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
+          errorBuilder: (_, __, ___) => const Icon(Icons.flight_rounded, size: 70, color: Color(0xFF2878A8)),
         ),
       );
 }
@@ -530,36 +512,21 @@ class _LetterFriend extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: 82,
-        height: 88,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: palettes[index % palettes.length],
-          ),
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: Colors.white.withValues(alpha: .96), width: 2.5),
-          boxShadow: const [
-            BoxShadow(color: Color(0x55315B78), blurRadius: 15, offset: Offset(0, 8)),
-            BoxShadow(color: Color(0x66FFFFFF), blurRadius: 4, offset: Offset(-2, -3)),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(23),
-          child: ModelViewer(
-            src: 'assets/letter_${letter.toLowerCase()}.glb',
-            alt: 'Litera animată ${letter}',
-            backgroundColor: Colors.transparent,
-            cameraControls: false,
-            disableZoom: true,
-            autoRotate: true,
-            autoRotateDelay: 0,
-            rotationPerSecond: '22deg',
-            shadowIntensity: 0.2,
-            exposure: 1.1,
-            cameraOrbit: '0deg 75deg 2.2m',
+  Widget build(BuildContext context) => SizedBox(
+        width: 96,
+        height: 104,
+        child: Image.asset(
+          'assets/letter_${letter.toLowerCase()}.png',
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
+          errorBuilder: (_, __, ___) => Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: palettes[index % palettes.length]),
+              borderRadius: BorderRadius.circular(26),
+              boxShadow: const [BoxShadow(color: Color(0x55315B78), blurRadius: 15, offset: Offset(0, 8))],
+            ),
+            child: Text(letter, style: const TextStyle(fontSize: 64, color: Colors.white, fontWeight: FontWeight.w900)),
           ),
         ),
       );
