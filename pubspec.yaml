@@ -22,6 +22,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/robo.png
+    - assets/robo_wave.png
     - assets/airplane.png
     - assets/letter_a.png
     - assets/letter_v.png
